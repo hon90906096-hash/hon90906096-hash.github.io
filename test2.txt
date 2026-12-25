@@ -1,0 +1,1 @@
+line with "double quotes" and & ampersand and \d backslash
