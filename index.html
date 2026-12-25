@@ -49,17 +49,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%}
-  body{
-    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    color:var(--text);
-    background:
-      radial-gradient(1200px 700px at 15% -10%, rgba(56,189,248,.18), transparent 60%),
-      radial-gradient(1000px 600px at 100% 20%, rgba(129,140,248,.18), transparent 55%),
-      radial-gradient(900px 600px at 50% 110%, rgba(192,132,252,.12), transparent 60%),
-      var(--bg);
-    padding:28px 18px 60px;
-    line-height:1.6;
-  }
+  body{font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(1200px 700px at 15% -10%, rgba(56,189,248,.18), transparent 60%),radial-gradient(1000px 600px at 100% 20%, rgba(129,140,248,.18), transparent 55%),radial-gradient(900px 600px at 50% 110%, rgba(192,132,252,.12), transparent 60%),var(--bg);padding:28px 18px 60px;line-height:1.6}
   .wrap{max-width:1080px;margin:0 auto}
   header{text-align:center;padding:14px 0 24px}
   .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;letter-spacing:1px}
@@ -194,61 +184,30 @@
     <h2><span class="num admin">🔒</span> 管理员身份校验</h2>
     <label>请输入管理员口令</label>
     <input id="adminKeyInput" type="password" placeholder="管理员口令" onkeydown="if(event.key==='Enter')unlockAdmin()">
-    <div class="row" style="margin-top:14px">
-      <button class="btn-admin" onclick="unlockAdmin()">解锁进入</button>
-      <button class="btn-ghost" onclick="closeLock()">取消</button>
-    </div>
+    <div class="row" style="margin-top:14px"><button class="btn-admin" onclick="unlockAdmin()">解锁进入</button><button class="btn-ghost" onclick="closeLock()">取消</button></div>
     <div class="note" id="lockHint" style="margin-top:12px"></div>
   </section>
   <section class="panel hidden" id="adminPwdLock" style="max-width:520px;margin:0 auto">
     <h2><span class="num admin">🔐</span> 管理员密码校验</h2>
     <label>口令已通过，请再输入管理员密码</label>
     <input id="adminPwdInput" type="password" placeholder="管理员密码" onkeydown="if(event.key==='Enter')unlockAdminPwd()">
-    <div class="row" style="margin-top:14px">
-      <button class="btn-admin" onclick="unlockAdminPwd()">进入管理后台</button>
-      <button class="btn-ghost" onclick="closePwdLock()">取消</button>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn-ghost btn-sm" onclick="requestAdminPending()">📨 申请成为管理员</button>
-    </div>
+    <div class="row" style="margin-top:14px"><button class="btn-admin" onclick="unlockAdminPwd()">进入管理后台</button><button class="btn-ghost" onclick="closePwdLock()">取消</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn-ghost btn-sm" onclick="requestAdminPending()">📨 申请成为管理员</button></div>
     <div class="note" id="pwdHint" style="margin-top:12px"></div>
   </section>
   <div id="viewPortal">
     <section class="panel">
       <h2><span class="num">1</span> 定位与属地编码</h2>
-      <div class="row" style="margin-bottom:16px">
-        <button class="btn-ghost" id="locateBtn">🌐 获取浏览器定位坐标</button>
-        <span class="loc-status" id="locStatus">尚未定位；属地编码可手动校正。</span>
-      </div>
+      <div class="row" style="margin-bottom:16px"><button class="btn-ghost" id="locateBtn">🌐 获取浏览器定位坐标</button><span class="loc-status" id="locStatus">尚未定位；属地编码可手动校正。</span></div>
       <div class="row" style="margin-bottom:16px;gap:10px;flex-wrap:wrap;align-items:center">
         <input id="manualLat" inputmode="decimal" placeholder="纬度（如 22.58）" style="max-width:170px">
         <input id="manualLon" inputmode="decimal" placeholder="经度（如 113.08）" style="max-width:170px">
         <button class="btn-ghost btn-sm" id="applyCoord">🧭 按经纬度归属大区</button>
       </div>
       <div class="grid">
-        <div>
-          <label>国家区号前缀（不计入 15 位主体）</label>
-          <div class="select-wrap">
-            <input id="country" autocomplete="off" placeholder="搜索国家/地区名称或区号，如 中国 / 86"
-              oninput="onCountryInput()" onfocus="renderCountryList()" onblur="scheduleCountryClose()">
-            <div class="select-list hidden" id="countryList"></div>
-          </div>
-        </div>
-        <div>
-          <label>第 1 位 · 归类区域码</label>
-          <select id="d1">
-            <option value="1">1 · 华北</option><option value="3">3 · 华东</option>
-            <option value="4">4 · 华中</option><option value="5" selected>5 · 华南</option>
-            <option value="6">6 · 西南</option><option value="7">7 · 西北</option><option value="8">8 · 东北</option>
-          </select>
-        </div>
-        <div>
-          <label>第 2 位 · 一级行政区号</label>
-          <select id="d2">
-            <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
-            <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
-          </select>
-        </div>
+        <div><label>国家区号前缀（不计入 15 位主体）</label><div class="select-wrap"><input id="country" autocomplete="off" placeholder="搜索国家/地区名称或区号，如 中国 / 86" oninput="onCountryInput()" onfocus="renderCountryList()" onblur="scheduleCountryClose()"><div class="select-list hidden" id="countryList"></div></div></div>
+        <div><label>第 1 位 · 归类区域码</label><select id="d1"><option value="1">1 · 华北</option><option value="3">3 · 华东</option><option value="4">4 · 华中</option><option value="5" selected>5 · 华南</option><option value="6">6 · 西南</option><option value="7">7 · 西北</option><option value="8">8 · 东北</option></select></div>
+        <div><label>第 2 位 · 一级行政区号</label><select id="d2"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></div>
         <div><label>第 3–4 位 · 市编号（01–99）</label><input id="cityCode" maxlength="2" value="44" inputmode="numeric"></div>
         <div><label>第 5–8 位 · 区政号（4 位）</label><input id="districtCode" maxlength="4" value="3885" inputmode="numeric"></div>
         <div><label>第 13 位 · 溯源时间号</label><input id="traceNo" value="5"></div>
