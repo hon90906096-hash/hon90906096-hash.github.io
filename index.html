@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>快速通讯系统</title>
+<style>
+  :root{
+    --bg:#070b16;
+    --panel:rgba(255,255,255,.06);
+    --panel-2:rgba(255,255,255,.10);
+    --line:rgba(255,255,255,.12);
+    --text:#e8eefc;
+    --muted:#93a1c4;
+    --accent:#38bdf8;
+    --accent-2:#818cf8;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --danger:#f87171;
+    --admin:#c084fc;
+    --radius:20px;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(56,189,248,.18), transparent 60%),
+      radial-gradient(1000px 600px at 100% 20%, rgba(129,140,248,.18), transparent 55%),
+      radial-gradient(900px 600px at 50% 110%, rgba(192,132,252,.12), transparent 60%),
+      var(--bg);
+    padding:28px 18px 60px;
+    line-height:1.6;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{text-align:center;padding:14px 0 24px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;letter-spacing:1px}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  header h1{font-size:32px;letter-spacing:3px;margin:16px 0 8px;font-weight:800;background:linear-gradient(90deg,#7dd3fc,#a5b4fc,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--muted);font-size:14px}
+
+  .nav{display:flex;gap:10px;justify-content:center;margin:18px 0 26px;flex-wrap:wrap}
+  .nav button{background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+  .nav button.active{border-color:var(--accent);color:var(--text);background:rgba(56,189,248,.1)}
+  .nav button.admin-active{border-color:var(--admin);color:var(--text);background:rgba(192,132,252,.12)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:20px;backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .panel h2{font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:18px;color:#dbeafe}
+  .panel h2 .num{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));font-size:13px;font-weight:700;color:#06121f}
+  .panel h2 .num.admin{background:linear-gradient(135deg,var(--admin),var(--accent-2))}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:760px){.grid,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;letter-spacing:.5px}
+  select,input,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:15px;outline:none;transition:.15s;font-family:inherit}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+  textarea{resize:vertical;min-height:66px}
+
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+
+  button{border:none;border-radius:13px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.5px}
+  button:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06121f;box-shadow:0 10px 24px rgba(56,189,248,.3)}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-ghost{background:var(--panel-2);color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .btn-ok{background:linear-gradient(135deg,var(--ok),#2dd4bf);color:#052e16}
+  .btn-admin{background:linear-gradient(135deg,var(--admin),var(--accent-2));color:#1a0526}
+  .btn-danger{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+  .btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+
+  .loc-status{font-size:13px;color:var(--muted)}
+  .loc-status b{color:var(--accent)}
+
+  .seq-bar{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+  .seq-item{font-size:13px}
+  .seq-item .k{color:var(--muted);font-size:11px;display:block}
+  .seq-item .v{font-family:var(--mono);font-size:17px;color:#dbeafe}
+
+  .tabs{display:flex;gap:10px;flex-wrap:wrap}
+  .tabs label{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);cursor:pointer;transition:.15s}
+  .tabs input{width:auto;accent-color:var(--accent)}
+  .tabs label.active{border-color:var(--accent);background:rgba(56,189,248,.1)}
+
+  .result{display:none;margin-top:22px}
+  .result.show{display:block;animation:fadeUp .35s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .card-no{font-family:var(--mono);font-size:clamp(18px,4vw,26px);letter-spacing:2px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:22px 16px;word-break:break-all}
+  .card-no .prefix{color:var(--accent)}
+  .seg{display:inline-block;margin:0 2px}
+  .seg.s1{color:#7dd3fc}.seg.s2{color:#a5b4fc}.seg.s3{color:#6ee7b7}.seg.s4{color:#fbbf24}.seg.s5{color:#f472b6}.seg.s6{color:#c4b5fd}.seg.s7{color:#94a3b8}
+
+  .seg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px}
+  .seg-card{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:13px}
+  .seg-card .pos{font-size:11px;color:var(--muted)}
+  .seg-card .val{font-family:var(--mono);font-size:17px;margin:3px 0}
+  .seg-card .desc{font-size:12px;color:var(--muted)}
+
+  .copy-row{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .expire{margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--panel-2);border:1px solid var(--line)}
+  .expire .count{font-family:var(--mono);color:var(--warn);font-weight:700}
+  .pill{font-size:12px;padding:3px 12px;border-radius:999px;margin-left:8px}
+  .pill.temp{background:rgba(251,191,36,.15);color:var(--warn)}
+  .pill.ok{background:rgba(52,211,153,.15);color:var(--ok)}
+  .pill.off{background:rgba(148,163,184,.15);color:var(--muted)}
+
+  .virtual-box{margin-top:16px}
+  .virtual-code{font-family:var(--mono);font-size:16px;letter-spacing:1.5px;background:var(--panel-2);border:1px dashed var(--accent-2);border-radius:14px;padding:16px;word-break:break-all}
+
+  .note{margin-top:14px;font-size:13px;color:var(--muted);background:rgba(251,191,36,.08);border-left:3px solid var(--warn);padding:12px 16px;border-radius:10px}
+  .rules{font-size:13px;color:var(--muted)}
+  .rules li{margin:7px 0 7px 18px}
+  .rules code{font-family:var(--mono);color:#cbd5e1}
+
+  .stat-card{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .stat-card .k{font-size:12px;color:var(--muted)}
+  .stat-card .v{font-family:var(--mono);font-size:26px;margin-top:4px}
+  .stat-card .v.ok{color:var(--ok)} .stat-card .v.warn{color:var(--warn)} .stat-card .v.admin{color:var(--admin)}
+
+  .progress{margin-top:10px}
+  .progress .bar{height:8px;background:var(--panel-2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .progress .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .progress .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  td.mono{font-family:var(--mono)}
+  tr:last-child td{border-bottom:none}
+  td .addr{max-width:220px;white-space:normal;color:var(--muted)}
+
+  .export-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--line);backdrop-filter:blur(10px);padding:12px 20px;border-radius:13px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .hidden{display:none!important}
+
+  .mine-card{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .mine-card .head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .mine-card .head .mono{font-family:var(--mono);font-size:15px}
+  .mine-card .meta{font-size:12px;color:var(--muted);margin-top:4px}
+  .mine-card .ops{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  .chat-box{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:16px;padding:16px;max-height:380px;overflow-y:auto}
+  .msg{margin-bottom:16px;display:flex;flex-direction:column}
+  .msg .meta{font-size:11px;color:var(--muted);margin-bottom:5px}
+  .msg .bubble{max-width:82%;padding:11px 14px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);font-size:14px;word-break:break-word}
+  .msg.out{align-items:flex-end}
+  .msg.out .bubble{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.3)}
+  .msg .bubble .attach{margin-top:8px}
+  .msg .bubble img{max-width:100%;border-radius:10px;margin-top:6px}
+  .msg .bubble video{max-width:100%;border-radius:10px;margin-top:6px}
+  .msg .bubble audio{width:100%;margin-top:6px}
+  .file-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;text-decoration:none;color:var(--text)}
+  .file-chip:hover{border-color:var(--accent)}
+  .attach-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .attach-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px}
+  .approve-row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge"><span class="dot"></span> 快速通讯系统 · 注册终端</span>
+    <h1>快速通讯系统</h1>
+    <p>按当前最新流水号顺序生成 · 服务端统一登记 · 后台集中管理</p>
+  </header>
+
+  <div class="nav">
+    <button id="navPortal" class="active" onclick="switchView('portal')">📋 注册终端</button>
+    <button id="navMine" onclick="switchView('mine')">👤 我的号码</button>
+    <button id="navAdmin" class="hidden" onclick="openAdmin()">🛡 管理后台</button>
+  </div>
+
+  <section class="panel hidden" id="adminLock" style="max-width:520px;margin:0 auto">
+    <h2><span class="num admin">🔒</span> 管理员身份校验</h2>
+    <label>请输入管理员口令</label>
+    <input id="adminKeyInput" type="password" placeholder="管理员口令" onkeydown="if(event.key==='Enter')unlockAdmin()">
+    <div class="row" style="margin-top:14px">
+      <button class="btn-admin" onclick="unlockAdmin()">解锁进入</button>
+      <button class="btn-ghost" onclick="closeLock()">取消</button>
+    </div>
+    <div class="note" id="lockHint" style="margin-top:12px"></div>
+  </section>
+
+  <div id="viewPortal">
+    <section class="panel">
+      <h2><span class="num">1</span> 定位与属地编码</h2>
+      <div class="row" style="margin-bottom:16px">
+        <button class="btn-ghost" id="locateBtn">🌐 获取浏览器定位坐标</button>
+        <span class="loc-status" id="locStatus">尚未定位；属地编码可手动校正。</span>
+      </div>
+      <div class="row" style="margin-bottom:16px;gap:10px;flex-wrap:wrap;align-items:center">
+        <input id="manualLat" inputmode="decimal" placeholder="纬度（如 22.58）" style="max-width:170px">
+        <input id="manualLon" inputmode="decimal" placeholder="经度（如 113.08）" style="max-width:170px">
+        <button class="btn-ghost btn-sm" id="applyCoord">🧭 按经纬度归属大区</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label>国家区号前缀（不计入 15 位主体）</label>
+          <input id="country" list="countryList" placeholder="搜索国家/地区名称或区号，如 中国 / 86" oninput="normalizeCountry()">
+          <datalist id="countryList"></datalist>
+        </div>
+        <div>
+          <label>第 1 位 · 归类区域码</label>
+          <select id="d1">
+            <option value="1">1 · 华北</option><option value="3">3 · 华东</option>
+            <option value="4">4 · 华中</option><option value="5" selected>5 · 华南</option>
+            <option value="6">6 · 西南</option><option value="7">7 · 西北</option><option value="8">8 · 东北</option>
+          </select>
+        </div>
+        <div>
+          <label>第 2 位 · 一级行政区号</label>
+          <select id="d2">
+            <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+          </select>
+        </div>
+        <div><label>第 3–4 位 · 市编号（01–99）</label><input id="cityCode" maxlength="2" value="44" inputmode="numeric"></div>
+        <div><label>第 5–8 位 · 区政号（4 位）</label><input id="districtCode" maxlength="4" value="3885" inputmode="numeric"></div>
+        <div><label>第 13 位 · 溯源时间号</label><input id="traceNo" value="5"></div>
+      </div>
+      <div class="seq-bar">
+        <div class="seq-item"><span class="k">序列日期</span><span class="v" id="seqDate">—</span></div>
+        <div class="seq-item"><span class="k">当前批次（单日 01–99）</span><span class="v" id="seqBatch">—</span></div>
+        <div class="seq-item"><span class="k">批内序号（01–99）</span><span class="v" id="seqSerial">—</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">2</span> 选择卡片类型</h2>
+      <div class="tabs">
+        <label id="tabPhysical"><input type="radio" name="cardType" value="physical" checked onchange="switchType()"> 实体电导卡（邮寄 / 驿站）</label>
+        <label id="tabVirtual"><input type="radio" name="cardType" value="virtual" onchange="switchType()"> 虚拟卡（26 位随机码）</label>
+      </div>
+
+      <div id="physicalBox" style="margin-top:18px">
+        <div class="tabs" style="margin-bottom:16px">
+          <label><input type="radio" name="mailWay" value="address" checked> 邮寄到住址</label>
+          <label><input type="radio" name="mailWay" value="station"> 取到快递驿站</label>
+        </div>
+        <div class="grid">
+          <div><label>收件人</label><input id="receiver" placeholder="收件人姓名"></div>
+          <div><label id="addrLabel">邮寄地址 / 驿站信息</label><textarea id="address" placeholder="街道门牌号；驿站方式填写驿站名称与编号"></textarea></div>
+        </div>
+      </div>
+
+      <div id="virtualBox" class="hidden virtual-box">
+        <div class="note">虚拟卡号为 26 位随机字符，由数字、大写字母、小写字母、希腊字母混合组成，不占用实体编号段。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">3</span> 生成注册号</h2>
+      <div class="row">
+        <button class="btn-primary" id="genBtn">⚡ 按最新流水号生成并登记</button>
+        <button class="btn-ok hidden" id="regBtn">✅ 完成注册（凭证转永久）</button>
+      </div>
+
+      <div class="result" id="resultBox">
+        <div class="card-no" id="fullNumber">—</div>
+        <div class="seg-grid" id="segGrid"></div>
+        <div id="virtualBoxResult" class="hidden">
+          <div class="virtual-box"><label>虚拟卡号（26 位）</label><div class="virtual-code" id="virtualVal">—</div></div>
+        </div>
+        <div class="copy-row">
+          <button class="btn-ghost" id="copyCard">📋 复制卡号</button>
+          <button class="btn-ghost hidden" id="copyVirtual">📋 复制虚拟卡号</button>
+          <button class="btn-ghost" id="copyCode">📋 复制注册验证码</button>
+        </div>
+        <div class="expire" id="expireBox">
+          <div>验证码有效期：<span class="count" id="countdown">—</span><span class="pill temp" id="statusPill">临时凭证</span></div>
+          <div class="note" id="regHint">复制注册号后，可前往当地注册中心办理，或登录官网完成注册；注册成功后验证码自动删除、卡号转为永久有效。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">4</span> 注册失败反馈</h2>
+      <div class="note" id="failHint">若注册过程中连续多次提交失败，可在下方手动提交失败；系统将自动读取后台日志，归类原因后推送至管理员控制台。</div>
+      <div class="row" style="margin:14px 0">
+        <span class="loc-status">本会话已记录失败 <b id="failCountText">0</b> 次（连续达 3 次将自动标记为待排查）。</span>
+      </div>
+      <div class="grid">
+        <div><label>失败卡号（自动带入，可修改）</label><input id="failCard" placeholder="当前生成的卡号"></div>
+        <div><label>失败现象 / 报错描述</label><input id="failDesc" placeholder="如：提交后无响应、校验不通过、无法连接注册中心"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-danger" onclick="submitFailure()">⚠ 提交注册失败工单</button>
+      </div>
+      <div class="expire hidden" id="failResult" style="margin-top:14px">
+        <div>系统自动读取的后台日志：</div>
+        <div class="virtual-code" id="failAutoLog" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">5</span> 编号与校验规则</h2>
+      <ul class="rules">
+        <li>国家区号为独立前缀，不计入 15 位主体卡号，示例：<code>+86 5344 3885 1628 531</code>。</li>
+        <li>第 1 位：归类区域码（如 <code>5</code> = 华南）；第 2 位：一级行政区号；第 3–4 位：市编号。</li>
+        <li>第 5–8 位：区政号（由您与 etrophos 联合研发公司统一编制，不依赖政府编号）。</li>
+        <li>第 9–12 位：正区序列号（批次 + 序号，单日最多 99 批，依靠溯源时间号区分日期）。</li>
+        <li>第 13 位：溯源时间号（后续按 数字 → 大写 → 小写 → 希腊字母 → 分记格式 无限扩容）。</li>
+        <li>第 14–15 位：校验码。算法：前 13 位每位 ×2 求和 S；Q = ⌊S÷5⌋（舍余）；R = Q − 50；取绝对值 A；取 A 最高位为校验基准，第二位由基准派生。</li>
+      </ul>
+    </section>
+  </div>
+
+  <div id="viewMine" class="hidden">
+    <section class="panel">
+      <h2><span class="num">👤</span> 我的号码（本机登记）</h2>
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="stat-card"><div class="k">名下号码</div><div class="v" id="mineTotal">0</div></div>
+        <div class="stat-card"><div class="k">永久有效</div><div class="v ok" id="mineOk">0</div></div>
+        <div class="stat-card"><div class="k">待审批删除</div><div class="v warn" id="minePendingDel">0</div></div>
+      </div>
+      <div id="mineCardList"></div>
+    </section>
+
+    <section class="panel" id="mineMsgPanel">
+      <h2><span class="num">✉️</span> 号码讯息平台</h2>
+      <div class="note" id="mineMsgEmpty">从上方选择一个名下号码，进入其讯息平台；可向其他号码发送文字、文件、图片、视频、音频。文件将由系统自带程序打开，图片 / 视频 / 音频在本页面直接播放。</div>
+      <div id="mineMsgBody" class="hidden">
+        <div class="loc-status" style="margin-bottom:12px">当前号码：<b id="mineCurrentTitle">—</b></div>
+        <div class="chat-box" id="mineMsgList"></div>
+
+        <div class="expire" style="margin-top:16px">
+          <label>接收方号码</label>
+          <input id="msgTo" placeholder="对方电导卡号（如 +86 5344 3885 1628 531）">
+          <label style="margin-top:12px">讯息内容（文字）</label>
+          <textarea id="msgText" placeholder="输入要发送的文字内容…"></textarea>
+          <div class="attach-pick">
+            <button class="btn-ghost btn-sm" onclick="document.getElementById('msgFile').click()">📎 添加附件（文件 / 图片 / 视频 / 音频）</button>
+            <input type="file" id="msgFile" class="hidden" onchange="pickAttachments(event)" multiple>
+          </div>
+          <div class="attach-list" id="msgAttachList"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn-primary" id="msgSend" onclick="sendMessage()">✈️ 发送讯息</button>
+            <button class="btn-ghost" onclick="clearComposer()">清空已选附件</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="viewAdmin" class="hidden">
+    <section class="panel">
+      <h2><span class="num admin">A</span> 注册概览</h2>
+      <div class="grid-4">
+        <div class="stat-card"><div class="k">累计登记</div><div class="v admin" id="statTotal">0</div></div>
+        <div class="stat-card"><div class="k">已永久注册</div><div class="v ok" id="statOk">0</div></div>
+        <div class="stat-card"><div class="k">临时待注册</div><div class="v warn" id="statTemp">0</div></div>
+        <div class="stat-card"><div class="k">已过期</div><div class="v" id="statOff">0</div></div>
+        <div class="stat-card"><div class="k">待处理失败</div><div class="v warn" id="statFail">0</div></div>
+        <div class="stat-card"><div class="k">待审批删除</div><div class="v admin" id="statDelPending">0</div></div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="progress">
+          <div class="meta"><span>当日批次进度</span><span id="batchMeta">01 / 99</span></div>
+          <div class="bar"><div class="fill" id="batchFill" style="width:0%"></div></div>
+        </div>
+        <div class="progress">
+          <div class="meta"><span>批内序号进度</span><span id="serialMeta">01 / 99</span></div>
+          <div class="bar"><div class="fill" id="serialFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="seq-bar">
+        <div class="seq-item"><span class="k">当前流水</span><span class="v" id="adminSeq">—</span></div>
+        <div class="seq-item"><span class="k">最近更新</span><span class="v" id="adminUpdated">—</span></div>
+        <div class="seq-item"><span class="k">下次自动导出</span><span class="v" id="nextExport">—</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">B</span> 注册记录（实时同步）</h2>
+      <div class="row" style="margin-bottom:14px">
+        <input id="searchBox" placeholder="🔍 搜索卡号 / 收件人 / 地址" oninput="renderTable()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>卡号</th><th>类型</th><th>收件人</th><th>地址 / 驿站</th><th>状态</th><th>有效期</th><th>操作</th></tr></thead>
+          <tbody id="recordTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">C</span> 失败工单（用户反馈 · 自动日志）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>卡号</th><th>自动采集原因（后台日志）</th><th>用户描述</th><th>提交时间</th><th>状态</th><th>管理员处理结论</th><th>操作</th></tr></thead>
+          <tbody id="failTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">D</span> 手动添加注册</h2>
+      <div class="grid">
+        <div><label>卡号（完整，含前缀）</label><input id="addFull" placeholder="+86 5344 3885 1628 531"></div>
+        <div>
+          <label>卡片类型</label>
+          <select id="addType"><option value="physical">实体卡</option><option value="virtual">虚拟卡</option></select>
+        </div>
+        <div><label>收件人</label><input id="addReceiver" placeholder="收件人姓名"></div>
+        <div><label>邮寄地址 / 驿站</label><input id="addAddress" placeholder="地址或驿站"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-admin" onclick="addManual()">＋ 添加并写入登记库</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">E</span> 库导出与更新</h2>
+      <div class="export-box">
+        <div class="stat-card">
+          <div class="k">手动导出库文件（JSON）</div>
+          <div class="note" style="margin-top:8px">导出包含全部登记记录、失败工单与流水进度的 JSON 库文件，可用于更新离线库或跨设备交换。</div>
+          <div class="row" style="margin-top:12px"><button class="btn-primary" onclick="exportJSON(false)">⬇ 立即导出库文件（JSON）</button></div>
+        </div>
+        <div class="stat-card">
+          <div class="k">自动导出（每小时覆盖一次）</div>
+          <div class="note" style="margin-top:8px">每 1 小时自动生成一次库快照并覆盖更新；下次倒计时见概览区。</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-ghost" id="autoExportToggle" onclick="toggleAutoExport()">⏸ 暂停自动导出</button>
+            <span class="loc-status" id="autoState">已开启</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">F</span> 多设备同步</h2>
+      <div class="note">iPad 无法常驻运行后端服务，也不能直接开本机数据库端口；在没有外部服务器时，多设备之间只能通过导出 / 导入 JSON 库文件手动交换。下方服务端接口仅在您另有电脑或云服务器时填写。</div>
+      <div class="grid" style="margin-top:16px">
+        <div><label>本机设备标识</label><input id="deviceId" placeholder="自动生成，可自定义"></div>
+        <div><label>服务端接口地址（需另有电脑 / 服务器，iPad 不可运行）</label><input id="syncApi" placeholder="http://电脑或服务器地址/api/cards"></div>
+      </div>
+      <div class="export-box" style="margin-top:16px">
+        <div class="stat-card">
+          <div class="k">库文件交换（离线）</div>
+          <div class="note" style="margin-top:8px">导出 JSON 快照，在另一台设备导入即可合并两边记录；按卡号 / 工单 ID 自动去重。</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-ghost" onclick="exportJSON()">⬇ 导出 JSON 快照</button>
+            <button class="btn-ghost" onclick="document.getElementById('importFile').click()">📂 导入库文件</button>
+            <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importJSON(event)">
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="k">服务端实时同步（预留，iPad 不可用）</div>
+          <div class="note" style="margin-top:8px">需另有常驻电脑或云服务器提供接口；填好后可推送 / 拉取登记库。最近同步：<span id="lastSync">—</span></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-admin" onclick="pushSync()">⇪ 推送登记库</button>
+            <button class="btn-admin" onclick="pullSync()">⇩ 拉取登记库</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">G</span> 删除审批通知（用户申请 · 待管理员处理）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>卡号</th><th>申请人 / 设备</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="deletionTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num admin">H</span> 讯息记录（可查看各号码收发内容）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>发送方</th><th>接收方</th><th>内容 / 附件</th><th>时间</th></tr></thead>
+          <tbody id="adminMsgTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* 快速通讯系统 · 页面脚本（内联于本 HTML） */
+
+const GREEK = "αβγδεζηθικλμνξοπρστυφχψω";
+const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const LOWER = "abcdefghijklmnopqrstuvwxyz";
+const DIGIT = "0123456789";
+const VIRTUAL_SET = DIGIT + UPPER + LOWER + GREEK;
+const VALID_DAYS = 10 * 24 * 60 * 60 * 1000;
+const ADMIN_KEY = "Adamin 20261224 Adamin Adamin Adamin";
+const EXPORT_INTERVAL = 60 * 60 * 1000;
+
+const COUNTRY_CODES = [
+  ["1","美国 / 加拿大（NANP）"],["1242","巴哈马"],["1246","巴巴多斯"],["1264","安圭拉"],
+  ["1268","安提瓜和巴布达"],["1284","英属维尔京群岛"],["1340","美属维尔京群岛"],["1345","开曼群岛"],
+  ["1441","百慕大"],["1473","格林纳达"],["1649","特克斯和凯科斯群岛"],["1658","牙买加"],
+  ["1664","蒙特塞拉特"],["1670","北马里亚纳群岛"],["1671","关岛"],["1684","美属萨摩亚"],
+  ["1721","荷属圣马丁"],["1758","圣卢西亚"],["1767","多米尼克"],["1784","圣文森特和格林纳丁斯"],
+  ["1787","波多黎各"],["1809","多米尼加共和国"],["1829","多米尼加共和国"],["1849","多米尼加共和国"],
+  ["1868","特立尼达和多巴哥"],["1869","圣基茨和尼维斯"],["1876","牙买加"],["1939","波多黎各"],
+  ["20","埃及"],["211","南苏丹"],["212","摩洛哥"],["213","阿尔及利亚"],["216","突尼斯"],["218","利比亚"],
+  ["220","冈比亚"],["221","塞内加尔"],["222","毛里塔尼亚"],["223","马里"],["224","几内亚"],["225","科特迪瓦"],
+  ["226","布基纳法索"],["227","尼日尔"],["228","多哥"],["229","贝宁"],["230","毛里求斯"],["231","利比里亚"],
+  ["232","塞拉利昂"],["233","加纳"],["234","尼日利亚"],["235","乍得"],["236","中非共和国"],["237","喀麦隆"],
+  ["238","佛得角"],["239","圣多美和普林西比"],["240","赤道几内亚"],["241","加蓬"],["242","刚果（布）"],
+  ["243","刚果（金）"],["244","安哥拉"],["245","几内亚比绍"],["246","英属印度洋领地"],["247","阿森松岛"],
+  ["248","塞舌尔"],["249","苏丹"],["250","卢旺达"],["251","埃塞俄比亚"],["252","索马里"],["253","吉布提"],
+  ["254","肯尼亚"],["255","坦桑尼亚"],["256","乌干达"],["257","布隆迪"],["258","莫桑比克"],["260","赞比亚"],
+  ["261","马达加斯加"],["262","留尼汪 / 马约特"],["263","津巴布韦"],["264","纳米比亚"],["265","马拉维"],
+  ["266","莱索托"],["267","博茨瓦纳"],["268","斯威士兰"],["269","科摩罗"],["27","南非"],["290","圣赫勒拿"],
+  ["291","厄立特里亚"],["297","阿鲁巴"],["298","法罗群岛"],["299","格陵兰"],
+  ["30","希腊"],["31","荷兰"],["32","比利时"],["33","法国"],["34","西班牙"],["350","直布罗陀"],
+  ["351","葡萄牙"],["352","卢森堡"],["353","爱尔兰"],["354","冰岛"],["355","阿尔巴尼亚"],["356","马耳他"],
+  ["357","塞浦路斯"],["358","芬兰"],["359","保加利亚"],["36","匈牙利"],["370","立陶宛"],["371","拉脱维亚"],
+  ["372","爱沙尼亚"],["373","摩尔多瓦"],["374","亚美尼亚"],["375","白俄罗斯"],["376","安道尔"],["377","摩纳哥"],
+  ["378","圣马力诺"],["379","梵蒂冈"],["380","乌克兰"],["381","塞尔维亚"],["382","黑山"],["383","科索沃"],
+  ["385","克罗地亚"],["386","斯洛文尼亚"],["387","波斯尼亚和黑塞哥维那"],["389","北马其顿"],["39","意大利"],
+  ["40","罗马尼亚"],["41","瑞士"],["420","捷克"],["421","斯洛伐克"],["423","列支敦士登"],["43","奥地利"],
+  ["44","英国"],["45","丹麦"],["46","瑞典"],["47","挪威"],["48","波兰"],["49","德国"],
+  ["500","福克兰群岛"],["501","伯利兹"],["502","危地马拉"],["503","萨尔瓦多"],["504","洪都拉斯"],
+  ["505","尼加拉瓜"],["506","哥斯达黎加"],["507","巴拿马"],["508","圣皮埃尔和密克隆"],["509","海地"],
+  ["51","秘鲁"],["52","墨西哥"],["53","古巴"],["54","阿根廷"],["55","巴西"],["56","智利"],["57","哥伦比亚"],
+  ["58","委内瑞拉"],["590","瓜德罗普 / 圣马丁 / 圣巴泰勒米"],["591","玻利维亚"],["592","圭亚那"],["593","厄瓜多尔"],
+  ["594","法属圭亚那"],["595","巴拉圭"],["596","马提尼克"],["597","苏里南"],["598","乌拉圭"],["599","库拉索 / 博奈尔"],
+  ["60","马来西亚"],["61","澳大利亚"],["62","印度尼西亚"],["63","菲律宾"],["64","新西兰"],["65","新加坡"],
+  ["66","泰国"],["670","东帝汶"],["672","澳大利亚海外领地"],["673","文莱"],["674","瑙鲁"],["675","巴布亚新几内亚"],
+  ["676","汤加"],["677","所罗门群岛"],["678","瓦努阿图"],["679","斐济"],["680","帕劳"],["681","瓦利斯和富图纳"],
+  ["682","库克群岛"],["683","纽埃"],["685","萨摩亚"],["686","基里巴斯"],["687","新喀里多尼亚"],["688","图瓦卢"],
+  ["689","法属波利尼西亚"],["690","托克劳"],["691","密克罗尼西亚联邦"],["692","马绍尔群岛"],
+  ["7","俄罗斯"],["7","哈萨克斯坦"],
+  ["81","日本"],["82","韩国"],["84","越南"],["850","朝鲜"],["852","中国香港"],["853","中国澳门"],["855","柬埔寨"],
+  ["856","老挝"],["86","中国"],["880","孟加拉国"],["886","中国台湾"],
+  ["90","土耳其"],["91","印度"],["92","巴基斯坦"],["93","阿富汗"],["94","斯里兰卡"],["95","缅甸"],["960","马尔代夫"],
+  ["961","黎巴嫩"],["962","约旦"],["963","叙利亚"],["964","伊拉克"],["965","科威特"],["966","沙特阿拉伯"],
+  ["967","也门"],["968","阿曼"],["970","巴勒斯坦"],["971","阿联酋"],["972","以色列"],["973","巴林"],["974","卡塔尔"],
+  ["975","不丹"],["976","蒙古"],["977","尼泊尔"],["98","伊朗"],["992","塔吉克斯坦"],["993","土库曼斯坦"],
+  ["994","阿塞拜疆"],["995","格鲁吉亚"],["996","吉尔吉斯斯坦"],["998","乌兹别克斯坦"]
+];
+
+function initCountryList(){
+  const dl = $("countryList");
+  dl.innerHTML = COUNTRY_CODES.map(([code,name])=>`<option value="${code}" label="${name} (+${code})">`).join("");
+}
+function normalizeCountry(){
+  const v = $("country").value || "";
+  const m = v.match(/\d+/);
+  if(m){ $("country").value = m[0]; }
+}
+function getCountryCode(){
+  const v = ($("country").value || "").match(/\d+/);
+  return v ? v[0] : "86";
+}
+
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pad = (n,w) => String(n).padStart(w,"0");
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const STORE_KEY = "conduct-card-db-v1";
+const DEV_KEY = "conduct-device-id";
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`; }
+function freshDB(){ return { seq:{date:todayKey(),batch:1,serial:1}, records:[], failures:[], deletions:[], messages:[] }; }
+function loadDB(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const d=JSON.parse(raw); return Object.assign(freshDB(), d); } }catch(e){}
+  return freshDB();
+}
+let DB = loadDB();
+function saveDB(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({seq:DB.seq,records:DB.records,failures:DB.failures,deletions:DB.deletions,messages:DB.messages})); }
+  catch(e){ toast("本地存储空间不足，部分附件可能未保存"); }
+}
+let deviceId = localStorage.getItem(DEV_KEY) || ("DEV-" + rand(100000,999999));
+try{ localStorage.setItem(DEV_KEY, deviceId); }catch(e){}
+let currentId = null;
+let autoExport = true;
+let nextExportAt = Date.now() + EXPORT_INTERVAL;
+let failCount = 0;
+const FAIL_THRESHOLD = 3;
+
+const LOGS = [];
+function logLog(type, msg){
+  LOGS.push({ t: Date.now(), type, msg });
+  if(LOGS.length > 50) LOGS.shift();
+}
+function readRecentLogs(n = 5){
+  return LOGS.slice(-n).map(x => `[${new Date(x.t).toLocaleTimeString()}] ${x.type}: ${x.msg}`).join("\n");
+}
+logLog("system", "登记终端已启动，日志监听中。");
+
+function calcBase(digits13){
+  const S = digits13.reduce((sum,d)=>sum+d*2,0);
+  const Q = Math.floor(S/5);
+  const R = Q - 50;
+  const A = Math.abs(R);
+  return parseInt(String(A).charAt(0),10);
+}
+function monthToCode(m){ return m<=9 ? String(m) : ["A","B","C"][m-10]; }
+function randomVirtual(len=26){ let o=""; for(let i=0;i<len;i++) o+=VIRTUAL_SET[rand(0,VIRTUAL_SET.length-1)]; return o; }
+
+function takeSeq(){
+  const today = todayKey();
+  if(DB.seq.date !== today) DB.seq = { date: today, batch: 1, serial: 1 };
+  const s = { ...DB.seq };
+  DB.seq.serial += 1;
+  if(DB.seq.serial > 99){ DB.seq.serial = 1; DB.seq.batch += 1; }
+  if(DB.seq.batch > 99) return null;
+  return s;
+}
+function renderSeq(){
+  $("seqDate").textContent = DB.seq.date;
+  $("seqBatch").textContent = pad(DB.seq.batch,2);
+  $("seqSerial").textContent = pad(DB.seq.serial,2);
+}
+
+let adminUnlocked = false;
+let titleClicks = 0, adminArmed = false;
+function enterAdmin(){
+  adminUnlocked = true;
+  $("navAdmin").classList.remove("hidden");
+  switchView("admin");
+}
+function switchView(v){
+  if(v==="admin" && !adminUnlocked){ openAdmin(); return; }
+  $("viewPortal").classList.toggle("hidden", v!=="portal");
+  $("viewAdmin").classList.toggle("hidden", v!=="admin");
+  $("viewMine").classList.toggle("hidden", v!=="mine");
+  $("adminLock").classList.add("hidden");
+  $("navPortal").classList.toggle("active", v==="portal");
+  $("navMine").classList.toggle("active", v==="mine");
+  $("navAdmin").classList.toggle("admin-active", v==="admin");
+  if(v==="admin"){ renderAdmin(); }
+  if(v==="mine"){ renderMine(); }
+}
+function openAdmin(){
+  if(adminUnlocked){ switchView("admin"); return; }
+  $("viewPortal").classList.add("hidden");
+  $("viewAdmin").classList.add("hidden");
+  $("adminLock").classList.remove("hidden");
+  $("lockHint").textContent = "";
+  setTimeout(()=>$("adminKeyInput").focus(), 50);
+}
+function closeLock(){
+  $("adminLock").classList.add("hidden");
+  switchView("portal");
+}
+function unlockAdmin(){
+  const v = $("adminKeyInput").value.trim();
+  if(v === ADMIN_KEY){
+    $("adminKeyInput").value = "";
+    enterAdmin();
+    toast("管理员身份校验通过，已进入后台");
+  }else{
+    $("lockHint").textContent = "口令不正确，请重新输入。";
+  }
+}
+function bindTitleSecret(){
+  document.querySelectorAll("header h1, .panel h2").forEach(t=>{
+    t.style.cursor = "pointer";
+    t.addEventListener("click", ()=>{
+      if(adminUnlocked || adminArmed) return;
+      titleClicks++;
+      if(titleClicks >= 5){
+        adminArmed = true;
+        toast("隐藏通道已开启：请在邮寄地址栏输入口令");
+        const addr = $("address"); if(addr) addr.focus();
+      }
+    });
+  });
+}
+
+function regionFromLat(lat){
+  if(lat>40) return "1";
+  if(lat>32) return "3";
+  if(lat>28) return "4";
+  if(lat>22) return "5";
+  return "5";
+}
+function applyCoord(lat, lon, source){
+  const region = regionFromLat(lat);
+  $("d1").value = region;
+  const regionName = ($("d1").selectedOptions[0] || {}).textContent || region;
+  $("locStatus").innerHTML = `${source}坐标：<b>${lat.toFixed(4)}, ${lon.toFixed(4)}</b>，已归属大区：<b>${regionName}</b>（请核对）。`;
+}
+function applyManualCoord(){
+  const lat = parseFloat($("manualLat").value);
+  const lon = parseFloat($("manualLon").value);
+  if(isNaN(lat) || isNaN(lon)){ $("locStatus").innerHTML="请先填写有效的纬度和经度，再点击归属。"; return; }
+  applyCoord(lat, lon, "手动");
+}
+$("applyCoord").onclick = applyManualCoord;
+
+$("locateBtn").onclick = () => {
+  const status = $("locStatus");
+  const manualHint = "可在下方「归类区域码」直接选择，或填写经纬度后点「按经纬度归属大区」。";
+  if(!navigator.geolocation){
+    status.innerHTML="当前浏览器不支持自动定位。"+manualHint;
+    return;
+  }
+  if(location.protocol === "file:"){
+    status.innerHTML="当前为双击本地文件打开（file://），浏览器不会弹出定位授权，无法自动获取位置。"+manualHint;
+    return;
+  }
+  if(!window.isSecureContext){
+    status.innerHTML="当前为普通 http 非安全环境，浏览器不会弹出定位授权。"+manualHint;
+    return;
+  }
+  status.innerHTML="定位中…，若浏览器弹出授权请求，请选择「允许」。";
+  navigator.geolocation.getCurrentPosition(
+    p => applyCoord(p.coords.latitude, p.coords.longitude, "已获取"),
+    err => {
+      let msg="自动定位失败。"+manualHint;
+      if(err && err.code===1) msg="定位权限已被拒绝。可在浏览器站点设置里重新允许定位，或手动选择区域 / 填写经纬度。";
+      else if(err && err.code===2) msg="暂时无法获取位置信息（定位信号不可用）。可手动选择区域或填写经纬度。";
+      else if(err && err.code===3) msg="定位超时。可稍后重试，或手动选择区域 / 填写经纬度。";
+      status.innerHTML=msg;
+    },
+    { enableHighAccuracy:false, timeout:10000, maximumAge:60000 }
+  );
+};
+
+function switchType(){
+  const v = document.querySelector('input[name="cardType"]:checked').value;
+  $("physicalBox").classList.toggle("hidden", v!=="physical");
+  $("virtualBox").classList.toggle("hidden", v!=="virtual");
+  $("tabPhysical").classList.toggle("active", v==="physical");
+  $("tabVirtual").classList.toggle("active", v==="virtual");
+  $("copyVirtual").classList.toggle("hidden", v!=="virtual");
+}
+
+$("genBtn").onclick = () => {
+  const addr = $("address").value.trim();
+  if(addr === ADMIN_KEY){
+    if(!adminArmed){ toast("隐藏通道尚未开启"); return; }
+    enterAdmin(); toast("管理员身份校验通过，已进入后台"); return;
+  }
+
+  const type = document.querySelector('input[name="cardType"]:checked').value;
+  const s = takeSeq();
+  if(!s){ toast("当日批次已达上限 99"); return; }
+
+  const country = getCountryCode();
+  const d1 = +$("d1").value, d2 = +$("d2").value;
+  let city = $("cityCode").value.replace(/\D/g,"");
+  city = pad(parseInt(city||rand(1,99),10)%100,2);
+  let district = $("districtCode").value.replace(/\D/g,"");
+  district = pad(parseInt(district||0,10)%10000,4);
+  const trace = $("traceNo").value.trim() || monthToCode(new Date().getMonth()+1);
+
+  const infoStr = `${d1}${d2}${city}${district}${pad(s.batch,2)}${pad(s.serial,2)}`;
+  const digits13 = infoStr.split("").map(c=>parseInt(c,10)||1);
+  const base = calcBase(digits13);
+  const check2 = (base*2)%10;
+  const body = infoStr + trace + pad(base,1) + pad(check2,1);
+  const full = `+${country} ${body.slice(0,4)} ${body.slice(4,8)} ${body.slice(8,12)} ${body.slice(12,15)}`;
+
+  const rec = {
+    id: Date.now() + "_" + rand(1000,9999),
+    full, body, type,
+    virtual: type==="virtual" ? randomVirtual(26) : "",
+    code: randomVirtual(12),
+    createdAt: Date.now(),
+    registered: false,
+    owner: deviceId,
+    receiver: $("receiver").value,
+    address: addr,
+    mailWay: document.querySelector('input[name="mailWay"]:checked').value
+  };
+  DB.records.push(rec);
+  saveDB();
+  currentId = rec.id;
+  logLog("register", `生成并登记卡号 ${full}（${type==="virtual"?"虚拟卡":"实体卡"}）`);
+  renderSeq();
+  renderResult(rec);
+  if(!$("failCard").value) $("failCard").value = full;
+  toast("注册号已生成并写入登记库");
+};
+
+function currentRec(){ return DB.records.find(r=>r.id===currentId) || null; }
+
+function renderResult(rec){
+  $("resultBox").classList.add("show");
+  $("fullNumber").innerHTML = formatFull(rec.full);
+  const b = rec.body;
+  const segs = [
+    {pos:"第 1 位",val:b[0],desc:"归类区域码",cls:"s1"},
+    {pos:"第 2 位",val:b[1],desc:"一级行政区号",cls:"s2"},
+    {pos:"第 3–4 位",val:b.slice(2,4),desc:"市编号",cls:"s3"},
+    {pos:"第 5–8 位",val:b.slice(4,8),desc:"区政号",cls:"s4"},
+    {pos:"第 9–12 位",val:b.slice(8,12),desc:"批次 / 序号",cls:"s5"},
+    {pos:"第 13 位",val:b[12],desc:"溯源时间号",cls:"s6"},
+    {pos:"第 14–15 位",val:b.slice(13,15),desc:"校验码",cls:"s7"}
+  ];
+  $("segGrid").innerHTML = segs.map(x=>`
+    <div class="seg-card"><div class="pos">${x.pos}</div><div class="val ${x.cls}">${x.val}</div><div class="desc">${x.desc}</div></div>`).join("");
+  $("virtualBoxResult").classList.toggle("hidden", rec.type!=="virtual");
+  if(rec.type==="virtual") $("virtualVal").textContent = rec.virtual;
+  $("copyVirtual").classList.toggle("hidden", rec.type!=="virtual");
+  $("regBtn").classList.toggle("hidden", rec.registered);
+  updateExpire(rec);
+}
+
+function formatFull(full){
+  const parts = full.split(" ");
+  const prefix = parts[0], bodyParts = parts.slice(1);
+  const colors = ["s1","s2","s3","s4","s5","s6","s7"];
+  let html = `<span class="prefix">${prefix}</span> `;
+  bodyParts.forEach((p,i)=>{ html += `<span class="seg ${colors[i]||"s7"}">${p}</span>`; if(i<bodyParts.length-1) html+=" "; });
+  return html;
+}
+
+function statusOf(rec){
+  if(rec.registered) return "ok";
+  if(rec.createdAt + VALID_DAYS < Date.now()) return "off";
+  return "temp";
+}
+function statusText(s){ return s==="ok"?"永久有效":s==="off"?"已过期":"临时待注册"; }
+
+function updateExpire(rec){
+  const st = statusOf(rec);
+  if(st==="ok"){
+    $("countdown").textContent="已永久有效";
+    $("statusPill").textContent="永久"; $("statusPill").className="pill ok";
+    $("regHint").textContent="注册已完成，验证码已自动删除，卡号永久有效。"; return;
+  }
+  if(st==="off"){ $("countdown").textContent="已过期，验证码已清空"; $("statusPill").textContent="已过期"; $("statusPill").className="pill off"; return; }
+  const remain = rec.createdAt + VALID_DAYS - Date.now();
+  const d=Math.floor(remain/86400000), h=Math.floor(remain%86400000/3600000), m=Math.floor(remain%3600000/60000);
+  $("countdown").textContent=`${d} 天 ${h} 时 ${m} 分`;
+  $("statusPill").textContent="临时凭证"; $("statusPill").className="pill temp";
+}
+
+function renderAdmin(){
+  const recs = DB.records;
+  const ok = recs.filter(r=>statusOf(r)==="ok").length;
+  const temp = recs.filter(r=>statusOf(r)==="temp").length;
+  const off = recs.filter(r=>statusOf(r)==="off").length;
+  $("statTotal").textContent = recs.length;
+  $("statOk").textContent = ok;
+  $("statTemp").textContent = temp;
+  $("statOff").textContent = off;
+  $("statFail").textContent = DB.failures.filter(f=>f.status==="pending").length;
+  $("statDelPending").textContent = DB.deletions.filter(d=>d.status==="pending").length;
+  renderFailures();
+  renderDeletions();
+  renderAdminMsgs();
+
+  $("batchMeta").textContent = `${pad(DB.seq.batch,2)} / 99`;
+  $("serialMeta").textContent = `${pad(DB.seq.serial,2)} / 99`;
+  $("batchFill").style.width = Math.min(100, DB.seq.batch/99*100)+"%";
+  $("serialFill").style.width = Math.min(100, DB.seq.serial/99*100)+"%";
+  $("adminSeq").textContent = `${DB.seq.date} · 批次 ${pad(DB.seq.batch,2)} · 序号 ${pad(DB.seq.serial,2)}`;
+  const last = recs.length ? Math.max(...recs.map(r=>r.createdAt)) : Date.now();
+  $("adminUpdated").textContent = new Date(last).toLocaleString();
+  renderTable();
+}
+
+function renderTable(){
+  const q = ($("searchBox").value||"").trim().toLowerCase();
+  const rows = DB.records.filter(r => !q || [r.full,r.receiver,r.address,r.virtual].some(x=>String(x||"").toLowerCase().includes(q)));
+  const tbody = $("recordTbody");
+  if(!rows.length){ tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">暂无登记记录</td></tr>`; return; }
+  tbody.innerHTML = rows.map(r=>{
+    const st = statusOf(r);
+    const remain = Math.max(0, r.createdAt + VALID_DAYS - Date.now());
+    const exp = r.registered ? "永久" : (statusOf(r)==="off" ? "已过期" : `${Math.floor(remain/86400000)} 天`);
+    return `<tr>
+      <td class="mono">${esc(r.full)}</td>
+      <td>${r.type==="virtual"?"虚拟卡":"实体卡"}</td>
+      <td>${esc(r.receiver)||"—"}</td>
+      <td class="addr">${esc(r.address)||"—"}</td>
+      <td><span class="pill ${st}">${statusText(st)}</span></td>
+      <td class="mono">${exp}</td>
+      <td class="row">
+        ${st!=="ok" ? `<button class="btn-ghost btn-sm" onclick="markOk('${r.id}')">标记注册</button>` : ""}
+        <button class="btn-danger btn-sm" onclick="delRec('${r.id}')">删除</button>
+      </td></tr>`;
+  }).join("");
+}
+
+function markOk(id){
+  const r = DB.records.find(x=>x.id===id); if(!r) return;
+  r.registered = true; r.code = "";
+  saveDB(); renderAdmin(); if(currentId===id) renderResult(r);
+  toast("已标记为永久注册");
+}
+function delRec(id){
+  DB.records = DB.records.filter(x=>x.id!==id);
+  if(currentId===id) currentId=null;
+  saveDB(); renderAdmin(); toast("记录已删除");
+}
+function addManual(){
+  const full = $("addFull").value.trim();
+  if(!full){ toast("请填写卡号"); return; }
+  const rec = {
+    id: Date.now()+"_"+rand(1000,9999),
+    full, body: full.replace(/\s/g,""),
+    type: $("addType").value,
+    virtual: "", code: randomVirtual(12),
+    createdAt: Date.now(), registered: false,
+    owner: deviceId,
+    receiver: $("addReceiver").value, address: $("addAddress").value, mailWay: "address"
+  };
+  DB.records.push(rec);
+  saveDB();
+  logLog("admin", `后台手动添加卡号 ${full}`);
+  $("addFull").value=""; $("addReceiver").value=""; $("addAddress").value="";
+  renderAdmin(); toast("已写入登记库");
+}
+
+const FAIL_STATUS = { pending:["待处理","warn"], ignored:["已忽略","off"], resolved:["已处理","ok"] };
+
+function submitFailure(){
+  const card = $("failCard").value.trim() || (currentRec()?.full || "");
+  const desc = $("failDesc").value.trim();
+  if(!card){ toast("请先生成或填写失败卡号"); return; }
+  const matched = DB.records.find(r=>r.full===card);
+  if(matched && matched.registered){ toast("该号码已完成永久注册，无需提交工单"); return; }
+  const autoLog = readRecentLogs(6);
+  DB.failures.push({
+    id: Date.now()+"_"+rand(1000,9999),
+    card, desc, autoLog,
+    status: "pending", note: "", createdAt: Date.now()
+  });
+  saveDB();
+  failCount++;
+  $("failCountText").textContent = failCount;
+  $("failCountText").parentElement.style.color = failCount>=FAIL_THRESHOLD ? "var(--danger)" : "";
+  $("failResult").classList.remove("hidden");
+  $("failAutoLog").textContent = autoLog || "（日志中暂无更多记录）";
+  logLog("failure", `提交失败工单：${card}；现象：${desc||"未填写"}`);
+  $("failDesc").value = "";
+  renderAdmin();
+  toast("失败工单已提交，已推送至管理员控制台");
+}
+
+let editingFailureId = null;
+function renderFailures(){
+  const tbody = $("failTbody");
+  const rows = DB.failures;
+  if(!rows.length){ tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">暂无失败工单</td></tr>`; return; }
+  tbody.innerHTML = rows.map(f=>{
+    const [txt, cls] = FAIL_STATUS[f.status];
+    const time = new Date(f.createdAt).toLocaleString();
+    const editing = f.id===editingFailureId;
+    const noteCell = editing
+      ? `<input id="failNoteInput" value="${esc(f.note||"")}" placeholder="填入处理结论 / 原因" style="margin-bottom:8px">
+         <div class="row">
+           <button class="btn-ok btn-sm" onclick="saveResolve('${f.id}')">保存结论</button>
+           <button class="btn-ghost btn-sm" onclick="cancelResolve()">取消</button>
+         </div>`
+      : (f.note?esc(f.note):"—");
+    return `<tr>
+      <td class="mono">${esc(f.card)}</td>
+      <td class="addr"><div class="virtual-code" style="padding:8px;font-size:12px">${esc(f.autoLog)}</div></td>
+      <td class="addr">${esc(f.desc)||"—"}</td>
+      <td class="mono">${time}</td>
+      <td><span class="pill ${cls}">${txt}</span></td>
+      <td class="addr">${noteCell}</td>
+      <td class="row">
+        ${!editing && f.status!=="ignored"&&f.status!=="resolved"?`<button class="btn-ghost btn-sm" onclick="ignoreFailure('${f.id}')">忽略</button>`:""}
+        ${!editing && f.status!=="resolved"?`<button class="btn-ok btn-sm" onclick="startResolve('${f.id}')">填结论</button>`:""}
+        <button class="btn-danger btn-sm" onclick="delFailure('${f.id}')">删除</button>
+      </td></tr>`;
+  }).join("");
+}
+function ignoreFailure(id){
+  const f = DB.failures.find(x=>x.id===id); if(!f) return;
+  f.status="ignored"; saveDB(); logLog("admin", `忽略失败工单 ${f.card}`);
+  renderAdmin(); toast("已忽略该工单");
+}
+function startResolve(id){ editingFailureId = id; renderAdmin(); }
+function cancelResolve(){ editingFailureId = null; renderAdmin(); }
+function saveResolve(id){
+  const f = DB.failures.find(x=>x.id===id); if(!f){ editingFailureId=null; return; }
+  const v = document.getElementById("failNoteInput");
+  f.note = (v?v.value:"").trim();
+  f.status="resolved";
+  editingFailureId = null;
+  saveDB(); logLog("admin", `处理失败工单 ${f.card}：${f.note||"标记已处理"}`);
+  renderAdmin(); toast("工单已标记为已处理");
+}
+function delFailure(id){
+  DB.failures = DB.failures.filter(x=>x.id!==id);
+  if(editingFailureId===id) editingFailureId=null;
+  saveDB(); renderAdmin(); toast("工单已删除");
+}
+
+let mineCurrentId = null;
+let pendingAttachments = [];
+
+function myRecords(){ return DB.records.filter(r=>r.owner===deviceId); }
+
+function renderMine(){
+  const mine = myRecords();
+  $("mineTotal").textContent = mine.length;
+  $("mineOk").textContent = mine.filter(r=>statusOf(r)==="ok").length;
+  $("minePendingDel").textContent = DB.deletions.filter(d=>d.status==="pending" && mine.some(r=>r.full===d.card)).length;
+  const list = $("mineCardList");
+  if(!mine.length){
+    list.innerHTML = `<div class="empty">本机还没有名下号码；完成一张号码注册后会自动出现在这里。</div>`;
+    $("mineMsgEmpty").classList.remove("hidden");
+    $("mineMsgBody").classList.add("hidden");
+    return;
+  }
+  list.innerHTML = mine.map(r=>{
+    const st=statusOf(r);
+    const pending = DB.deletions.some(d=>d.status==="pending"&&d.card===r.full);
+    return `<div class="mine-card">
+      <div class="head">
+        <div><div class="mono">${esc(r.full)}</div><div class="meta">${r.type==="virtual"?"虚拟卡":"实体卡"} · ${statusText(st)} · ${new Date(r.createdAt).toLocaleString()}</div></div>
+        <div class="ops">
+          <button class="btn-ghost btn-sm" onclick="openMineMsg('${r.id}')">✉️ 讯息</button>
+          ${pending?`<span class="pill warn">删除审批中</span>`:`<button class="btn-danger btn-sm" onclick="requestDelete('${r.id}')">🗑 申请删除</button>`}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  if(mineCurrentId) renderMineMsg();
+}
+
+function openMineMsg(id){
+  const r=DB.records.find(x=>x.id===id); if(!r) return;
+  mineCurrentId=id;
+  $("mineMsgEmpty").classList.add("hidden");
+  $("mineMsgBody").classList.remove("hidden");
+  $("mineCurrentTitle").textContent=r.full;
+  $("msgTo").value=""; $("msgText").value="";
+  pendingAttachments=[]; renderAttachList(); renderMineMsg();
+}
+
+function attachKind(att){
+  if(att.mime && att.mime.startsWith("image/")) return "image";
+  if(att.mime && att.mime.startsWith("video/")) return "video";
+  if(att.mime && att.mime.startsWith("audio/")) return "audio";
+  return "file";
+}
+function renderAttachment(att){
+  const k=attachKind(att);
+  if(k==="image") return `<div class="attach"><img src="${att.dataUrl}" alt="${esc(att.name)}"></div>`;
+  if(k==="video") return `<div class="attach"><video controls playsinline src="${att.dataUrl}"></video></div>`;
+  if(k==="audio") return `<div class="attach"><audio controls src="${att.dataUrl}"></audio></div>`;
+  return `<div class="attach"><a class="file-chip" href="${att.dataUrl}" download="${esc(att.name)}" target="_blank" rel="noopener">📄 ${esc(att.name)}（系统程序打开）</a></div>`;
+}
+function pickAttachments(ev){
+  const files=[...(ev.target.files||[])];
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=()=>{ pendingAttachments.push({name:f.name, mime:f.type||"application/octet-stream", dataUrl:reader.result}); renderAttachList(); };
+    reader.readAsDataURL(f);
+  });
+  ev.target.value="";
+}
+function renderAttachList(){
+  const box=$("msgAttachList");
+  if(!pendingAttachments.length){ box.innerHTML=""; return; }
+  box.innerHTML=pendingAttachments.map((a,i)=>`<div class="mine-card" style="padding:10px 12px">${renderAttachment(a)}<div class="row" style="margin-top:6px"><button class="btn-danger btn-sm" onclick="removeAttach(${i})">移除</button></div></div>`).join("");
+}
+function removeAttach(i){ pendingAttachments.splice(i,1); renderAttachList(); }
+function clearComposer(){ pendingAttachments=[]; $("msgText").value=""; renderAttachList(); }
+
+function renderMineMsg(){
+  const r=DB.records.find(x=>x.id===mineCurrentId); if(!r) return;
+  const list=DB.messages.filter(m=>m.from===r.full||m.to===r.full);
+  const box=$("mineMsgList");
+  if(!list.length){ box.innerHTML=`<div class="empty">暂无讯息，写下第一条并发送吧。</div>`; return; }
+  box.innerHTML=list.map(m=>{
+    const out=m.from===r.full;
+    const att=(m.attachments||[]).map(renderAttachment).join("");
+    return `<div class="msg ${out?"out":""}">
+      <div class="meta">${out?"我 → "+esc(m.to||"—"):"来自 "+esc(m.from)} · ${new Date(m.createdAt).toLocaleString()}</div>
+      <div class="bubble">${m.text?esc(m.text):""}${att}</div>
+    </div>`;
+  }).join("");
+  box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+  const r=DB.records.find(x=>x.id===mineCurrentId); if(!r){ toast("请先选择名下号码"); return; }
+  const to=$("msgTo").value.trim(); const text=$("msgText").value.trim();
+  if(!to && !text && !pendingAttachments.length){ toast("请填写接收方或讯息内容"); return; }
+  DB.messages.push({
+    id:Date.now()+"_"+rand(1000,9999), from:r.full, to, text,
+    attachments:pendingAttachments.map(a=>({name:a.name,mime:a.mime,dataUrl:a.dataUrl})),
+    createdAt:Date.now()
+  });
+  saveDB();
+  logLog("message", `号码 ${r.full} 向 ${to||"（未填）"} 发送讯息`);
+  $("msgText").value=""; pendingAttachments=[]; renderAttachList();
+  renderMineMsg(); renderAdmin();
+  toast("讯息已发送");
+}
+
+function requestDelete(id){
+  const r=DB.records.find(x=>x.id===id); if(!r) return;
+  if(DB.deletions.some(d=>d.status==="pending"&&d.card===r.full)){ toast("该号码删除申请审批中"); return; }
+  DB.deletions.push({ id:Date.now()+"_"+rand(1000,9999), card:r.full, owner:deviceId, ownerName:r.receiver||"本机", createdAt:Date.now(), status:"pending" });
+  saveDB(); logLog("admin", `用户申请删除号码 ${r.full}`);
+  renderMine(); renderAdmin(); toast("删除申请已提交，等待管理员审批");
+}
+function renderDeletions(){
+  const tbody=$("deletionTbody"); const rows=DB.deletions;
+  const ST={pending:["待审批","warn"],approved:["已批准删除","ok"],ignored:["已忽略","off"]};
+  if(!rows.length){ tbody.innerHTML=`<tr><td colspan="5" style="color:var(--muted)">暂无删除申请</td></tr>`; return; }
+  tbody.innerHTML=rows.map(d=>{
+    const [txt,cls]=ST[d.status];
+    const acts = d.status==="pending"
+      ? `<div class="approve-row"><button class="btn-ok btn-sm" onclick="approveDelete('${d.id}')">批准删除</button><button class="btn-ghost btn-sm" onclick="ignoreDelete('${d.id}')">忽略</button></div>`
+      : "—";
+    return `<tr>
+      <td class="mono">${esc(d.card)}</td>
+      <td>${esc(d.ownerName)||"本机"}<div class="meta" style="color:var(--muted);font-size:11px">${esc(d.owner)}</div></td>
+      <td class="mono">${new Date(d.createdAt).toLocaleString()}</td>
+      <td><span class="pill ${cls}">${txt}</span></td>
+      <td>${acts}</td></tr>`;
+  }).join("");
+}
+function approveDelete(id){
+  const d=DB.deletions.find(x=>x.id===id); if(!d) return;
+  DB.records=DB.records.filter(r=>r.full!==d.card);
+  d.status="approved"; saveDB();
+  logLog("admin", `批准删除号码 ${d.card}`);
+  renderAdmin(); renderMine(); toast("已批准并删除该号码");
+}
+function ignoreDelete(id){
+  const d=DB.deletions.find(x=>x.id===id); if(!d) return;
+  d.status="ignored"; saveDB(); renderAdmin(); toast("已忽略该删除申请");
+}
+
+function renderAdminMsgs(){
+  const tbody=$("adminMsgTbody"); const rows=DB.messages;
+  if(!rows.length){ tbody.innerHTML=`<tr><td colspan="4" style="color:var(--muted)">暂无讯息记录</td></tr>`; return; }
+  tbody.innerHTML=rows.map(m=>{
+    const att=(m.attachments||[]).map(a=>{
+      const k=attachKind(a);
+      if(k==="file") return `<a class="file-chip" href="${a.dataUrl}" download="${esc(a.name)}" target="_blank" rel="noopener">📄 ${esc(a.name)}</a>`;
+      return `<span class="file-chip">${k==="image"?"🖼":k==="video"?"🎬":"🎵"} ${esc(a.name)}</span>`;
+    }).join("");
+    return `<tr>
+      <td class="mono">${esc(m.from)}</td><td class="mono">${esc(m.to)||"—"}</td>
+      <td class="addr">${m.text?esc(m.text):""}<div class="attach-list">${att}</div></td>
+      <td class="mono">${new Date(m.createdAt).toLocaleString()}</td></tr>`;
+  }).join("");
+}
+
+function snapshot(){
+  return { exportedAt: new Date().toISOString(), seq: DB.seq, records: DB.records, failures: DB.failures, deletions: DB.deletions, messages: DB.messages };
+}
+
+function mergeDB(snap){
+  if(Array.isArray(snap.records)) snap.records.forEach(r=>{ if(r && !DB.records.find(x=>x.id===r.id)) DB.records.push(r); });
+  if(Array.isArray(snap.failures)) snap.failures.forEach(f=>{ if(f && !DB.failures.find(x=>x.id===f.id)) DB.failures.push(f); });
+  if(Array.isArray(snap.deletions)) snap.deletions.forEach(d=>{ if(d && !DB.deletions.find(x=>x.id===d.id)) DB.deletions.push(d); });
+  if(Array.isArray(snap.messages)) snap.messages.forEach(m=>{ if(m && !DB.messages.find(x=>x.id===m.id)) DB.messages.push(m); });
+  if(snap.seq){
+    const a=DB.seq, b=snap.seq;
+    if(b.date>a.date || (b.date===a.date && (b.batch>a.batch || (b.batch===a.batch && b.serial>a.serial)))) DB.seq = b;
+  }
+  saveDB();
+}
+function exportJSON(isAuto){
+  const blob = new Blob([JSON.stringify(snapshot(),null,2)], {type:"application/json;charset=utf-8"});
+  const a=document.createElement("a");
+  const ts=new Date().toISOString().slice(0,16).replace(/[:T]/g,"-");
+  a.href=URL.createObjectURL(blob); a.download=`conduct-card-library-${ts}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  if(!isAuto) toast("库文件已导出（JSON）");
+}
+function importJSON(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const snap = JSON.parse(reader.result);
+      mergeDB(snap);
+      renderAdmin(); renderSeq();
+      logLog("sync", `从库文件导入合并：${snap.records?.length||0} 条记录、${snap.failures?.length||0} 条工单`);
+      toast("库文件已合并导入");
+    }catch(e){ toast("导入失败：文件格式不正确"); }
+    ev.target.value="";
+  };
+  reader.readAsText(file);
+}
+async function pushSync(){
+  const api=$("syncApi").value.trim();
+  if(!api){ toast("请先填写服务端接口地址"); return; }
+  try{
+    const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(snapshot())});
+    if(!res.ok) throw new Error("bad");
+    $("lastSync").textContent=new Date().toLocaleString();
+    logLog("sync","登记库已推送至服务端");
+    toast("已推送至服务端");
+  }catch(e){ toast("推送失败：接口未就绪或不可达（原型预留）"); }
+}
+async function pullSync(){
+  const api=$("syncApi").value.trim();
+  if(!api){ toast("请先填写服务端接口地址"); return; }
+  try{
+    const res=await fetch(api); if(!res.ok) throw new Error("bad");
+    const snap=await res.json();
+    mergeDB(snap); renderAdmin(); renderSeq();
+    $("lastSync").textContent=new Date().toLocaleString();
+    logLog("sync","已从服务端拉取并合并登记库");
+    toast("已从服务端拉取最新库");
+  }catch(e){ toast("拉取失败：接口未就绪或不可达（原型预留）"); }
+}
+function toggleAutoExport(){
+  autoExport = !autoExport;
+  $("autoExportToggle").textContent = autoExport ? "⏸ 暂停自动导出" : "▶ 开启自动导出";
+  $("autoState").textContent = autoExport ? "已开启" : "已暂停";
+  if(autoExport) nextExportAt = Date.now() + EXPORT_INTERVAL;
+}
+
+function tickExport(){
+  if(autoExport && Date.now() >= nextExportAt){
+    exportJSON(true);
+    nextExportAt = Date.now() + EXPORT_INTERVAL;
+  }
+  const left = Math.max(0, nextExportAt - Date.now());
+  const m = Math.floor(left/60000), s = Math.floor(left%60000/1000);
+  $("nextExport").textContent = autoExport ? `${pad(m,2)} 分 ${pad(s,2)} 秒` : "已暂停";
+}
+
+$("regBtn").onclick = () => {
+  const r = currentRec(); if(!r) return;
+  r.registered=true; r.code=""; saveDB();
+  logLog("register", `卡号 ${r.full} 完成永久注册`);
+  renderResult(r); renderAdmin();
+  toast("注册完成，临时凭证已清除");
+  if(myRecords().filter(x=>x.registered).length >= 1){
+    setTimeout(()=>switchView("mine"), 350);
+  }
+};
+$("copyCard").onclick = () => { const r=currentRec(); copyText(r?.full||""); };
+$("copyVirtual").onclick = () => { const r=currentRec(); copyText(r?.virtual||""); };
+$("copyCode").onclick = () => { const r=currentRec(); copyText(r?.code||"（验证码已删除）"); };
+function copyText(t){ if(!t) return; navigator.clipboard.writeText(t).then(()=>toast("已复制："+t)); }
+
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+(function init(){
+  initCountryList();
+  if(!$("country").value) $("country").value = "86";
+  $("deviceId").value = deviceId;
+  bindTitleSecret();
+  renderSeq(); switchType(); renderMine();
+  setInterval(()=>{
+    renderSeq();
+    if(!$("viewAdmin").classList.contains("hidden")) renderAdmin();
+    if(!$("viewMine").classList.contains("hidden")) renderMine();
+  }, 30000);
+  setInterval(tickExport, 1000);
+  tickExport();
+})();
+
+</script>
+</body>
+</html>
