@@ -1,4 +1,4 @@
-/* 快速通讯系统 · 页面脚本（拆分 app1：常量 / 区号 / 库 / 管理员档案） */
+/* 快速通讯系统 · 页面脚本（app1：常量 / 区号 / 库 / 管理员档案） */
 
 /* ============ 常量 ============ */
 const GREEK = "αβγδεζηθικλμνξοπρστυφχψω";
@@ -86,7 +86,7 @@ function getCountryCode(){ return countryCode||"86"; }
 const $ = id => document.getElementById(id);
 const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pad = (n,w) => String(n).padStart(w,"0");
-const esc = s => String(s??"").replace(/[&<>"']/g, c => ("&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
 /* ============ 本地登记库（localStorage 持久化） ============ */
 const STORE_KEY = "conduct-card-db-v1";
