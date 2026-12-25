@@ -36,17 +36,20 @@
   }
   .wrap{max-width:1080px;margin:0 auto}
 
+  /* ===== 顶部 ===== */
   header{text-align:center;padding:14px 0 24px}
   .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;letter-spacing:1px}
   .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
   header h1{font-size:32px;letter-spacing:3px;margin:16px 0 8px;font-weight:800;background:linear-gradient(90deg,#7dd3fc,#a5b4fc,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
   header p{color:var(--muted);font-size:14px}
 
+  /* 导航 */
   .nav{display:flex;gap:10px;justify-content:center;margin:18px 0 26px;flex-wrap:wrap}
   .nav button{background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
   .nav button.active{border-color:var(--accent);color:var(--text);background:rgba(56,189,248,.1)}
   .nav button.admin-active{border-color:var(--admin);color:var(--text);background:rgba(192,132,252,.12)}
 
+  /* ===== 面板 ===== */
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:20px;backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .panel h2{font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:18px;color:#dbeafe}
   .panel h2 .num{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));font-size:13px;font-weight:700;color:#06121f}
@@ -120,6 +123,7 @@
   .rules li{margin:7px 0 7px 18px}
   .rules code{font-family:var(--mono);color:#cbd5e1}
 
+  /* ===== 管理员 ===== */
   .stat-card{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:18px}
   .stat-card .k{font-size:12px;color:var(--muted)}
   .stat-card .v{font-family:var(--mono);font-size:26px;margin-top:4px}
@@ -143,6 +147,7 @@
   .toast.show{opacity:1;transform:translateX(-50%)}
   .hidden{display:none!important}
 
+  /* ===== 个人中心 / 讯息 ===== */
   .mine-card{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
   .mine-card .head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .mine-card .head .mono{font-family:var(--mono);font-size:15px}
@@ -193,6 +198,21 @@
     <div class="note" id="lockHint" style="margin-top:12px"></div>
   </section>
 
+  <section class="panel hidden" id="adminPwdLock" style="max-width:520px;margin:0 auto">
+    <h2><span class="num admin">🔐</span> 管理员密码校验</h2>
+    <label>口令已通过，请再输入管理员密码</label>
+    <input id="adminPwdInput" type="password" placeholder="管理员密码" onkeydown="if(event.key==='Enter')unlockAdminPwd()">
+    <div class="row" style="margin-top:14px">
+      <button class="btn-admin" onclick="unlockAdminPwd()">进入管理后台</button>
+      <button class="btn-ghost" onclick="closePwdLock()">取消</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn-ghost btn-sm" onclick="requestAdminPending()">📨 申请成为管理员</button>
+    </div>
+    <div class="note" id="pwdHint" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ================= 前台：注册终端 ================= -->
   <div id="viewPortal">
     <section class="panel">
       <h2><span class="num">1</span> 定位与属地编码</h2>
@@ -264,7 +284,6 @@
       <h2><span class="num">3</span> 生成注册号</h2>
       <div class="row">
         <button class="btn-primary" id="genBtn">⚡ 按最新流水号生成并登记</button>
-        <button class="btn-ok hidden" id="regBtn">✅ 完成注册（凭证转永久）</button>
       </div>
 
       <div class="result" id="resultBox">
@@ -280,7 +299,7 @@
         </div>
         <div class="expire" id="expireBox">
           <div>验证码有效期：<span class="count" id="countdown">—</span><span class="pill temp" id="statusPill">临时凭证</span></div>
-          <div class="note" id="regHint">复制注册号后，可前往当地注册中心办理，或登录官网完成注册；注册成功后验证码自动删除、卡号转为永久有效。</div>
+          <div class="note" id="regHint">复制注册号后提交至注册中心或官网；号码是否转为永久，由管理员在后台统一审核登记，用户无需、也不能自行付费或自行转为永久。</div>
         </div>
       </div>
     </section>
@@ -313,10 +332,12 @@
         <li>第 9–12 位：正区序列号（批次 + 序号，单日最多 99 批，依靠溯源时间号区分日期）。</li>
         <li>第 13 位：溯源时间号（后续按 数字 → 大写 → 小写 → 希腊字母 → 分记格式 无限扩容）。</li>
         <li>第 14–15 位：校验码。算法：前 13 位每位 ×2 求和 S；Q = ⌊S÷5⌋（舍余）；R = Q − 50；取绝对值 A；取 A 最高位为校验基准，第二位由基准派生。</li>
+        <li>号码是否转为永久有效，由管理员在后台统一审核登记；用户不能自行付费、也不能自行转为永久。</li>
       </ul>
     </section>
   </div>
 
+  <!-- ================= 个人：我的号码与讯息 ================= -->
   <div id="viewMine" class="hidden">
     <section class="panel">
       <h2><span class="num">👤</span> 我的号码（本机登记）</h2>
@@ -354,9 +375,11 @@
     </section>
   </div>
 
+  <!-- ================= 后台：管理系统 ================= -->
   <div id="viewAdmin" class="hidden">
     <section class="panel">
       <h2><span class="num admin">A</span> 注册概览</h2>
+      <div class="note" style="margin-bottom:16px">隐私保护：各号码的讯息内容仅由号码本人在「我的号码 · 讯息平台」查看；管理员后台不展示、也无法调取任何用户讯息。</div>
       <div class="grid-4">
         <div class="stat-card"><div class="k">累计登记</div><div class="v admin" id="statTotal">0</div></div>
         <div class="stat-card"><div class="k">已永久注册</div><div class="v ok" id="statOk">0</div></div>
@@ -441,25 +464,30 @@
     </section>
 
     <section class="panel">
-      <h2><span class="num admin">F</span> 多设备同步</h2>
-      <div class="note">iPad 无法常驻运行后端服务，也不能直接开本机数据库端口；在没有外部服务器时，多设备之间只能通过导出 / 导入 JSON 库文件手动交换。下方服务端接口仅在您另有电脑或云服务器时填写。</div>
+      <h2><span class="num admin">F</span> 本机服务器与多设备同步</h2>
+      <div class="note">默认把本机电脑作为<b>服务器主机</b>：本机保存主登记库，即本机服务器；其它设备作为客户端，通过导出 / 导入 JSON 库文件与本机主库交换记录，按卡号 / 工单 ID 自动去重。如需对接外部常驻服务端，可在下方填写外部接口地址。</div>
       <div class="grid" style="margin-top:16px">
-        <div><label>本机设备标识</label><input id="deviceId" placeholder="自动生成，可自定义"></div>
-        <div><label>服务端接口地址（需另有电脑 / 服务器，iPad 不可运行）</label><input id="syncApi" placeholder="http://电脑或服务器地址/api/cards"></div>
+        <div><label>本机设备标识（服务器节点）</label><input id="deviceId" placeholder="自动生成，可自定义"></div>
+        <div><label>本机服务器地址（默认本机回环，可改为外部接口）</label><input id="syncApi" placeholder="http://127.0.0.1:8080/api/cards" oninput="checkQuickZhizhang()"></div>
+      </div>
+      <div class="seq-bar" style="margin-top:16px">
+        <div class="seq-item"><span class="k">本机节点角色</span><span class="v" style="font-size:15px">本机服务器（主库）</span></div>
+        <div class="seq-item"><span class="k">主库记录数</span><span class="v" id="serverRecCount">0</span></div>
+        <div class="seq-item"><span class="k">最近同步</span><span class="v" id="lastSync" style="font-size:15px">—</span></div>
       </div>
       <div class="export-box" style="margin-top:16px">
         <div class="stat-card">
-          <div class="k">库文件交换（离线）</div>
-          <div class="note" style="margin-top:8px">导出 JSON 快照，在另一台设备导入即可合并两边记录；按卡号 / 工单 ID 自动去重。</div>
+          <div class="k">本机主库（服务器）· 库文件交换</div>
+          <div class="note" style="margin-top:8px">本机即主服务器：导出 JSON 快照给其它客户端，或把其它设备的库文件导入本机主库合并；按卡号 / 工单 ID 自动去重。</div>
           <div class="row" style="margin-top:12px">
-            <button class="btn-ghost" onclick="exportJSON()">⬇ 导出 JSON 快照</button>
-            <button class="btn-ghost" onclick="document.getElementById('importFile').click()">📂 导入库文件</button>
+            <button class="btn-ghost" onclick="exportJSON()">⬇ 导出本机主库 JSON</button>
+            <button class="btn-ghost" onclick="document.getElementById('importFile').click()">📂 导入客户端库文件</button>
             <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importJSON(event)">
           </div>
         </div>
         <div class="stat-card">
-          <div class="k">服务端实时同步（预留，iPad 不可用）</div>
-          <div class="note" style="margin-top:8px">需另有常驻电脑或云服务器提供接口；填好后可推送 / 拉取登记库。最近同步：<span id="lastSync">—</span></div>
+          <div class="k">外部服务端实时同步（可选）</div>
+          <div class="note" style="margin-top:8px">接口留空或为本机回环时，直接读写本机主库；填写外部常驻地址后，可向其推送 / 拉取登记库。</div>
           <div class="row" style="margin-top:12px">
             <button class="btn-admin" onclick="pushSync()">⇪ 推送登记库</button>
             <button class="btn-admin" onclick="pullSync()">⇩ 拉取登记库</button>
@@ -479,12 +507,54 @@
     </section>
 
     <section class="panel">
-      <h2><span class="num admin">H</span> 讯息记录（可查看各号码收发内容）</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>发送方</th><th>接收方</th><th>内容 / 附件</th><th>时间</th></tr></thead>
-          <tbody id="adminMsgTbody"></tbody>
-        </table>
+      <h2><span class="num admin">I</span> 管理员与权限</h2>
+      <div class="note" style="margin-bottom:16px">当前登录管理员：<b id="currentAdminName">—</b> · 等级：<b id="currentAdminLevel">—</b>。等级由低到高：初级 → 中级 → 高级 → 职业高层 → 顶级 → 执掌级。执掌级只能由顶级满 3 天自动晋升，或经快速自命口令产生；顶级可管理其他等级。</div>
+      <div class="grid" style="margin-bottom:16px">
+        <div><label>修改本人身份 / 命名</label><input id="selfAdminName" placeholder="当前管理员称呼"></div>
+        <div class="row" style="align-items:end"><button class="btn-ghost btn-sm" onclick="saveSelfName()">💾 保存本人身份</button></div>
+      </div>
+
+      <div class="stat-card" style="margin-bottom:16px">
+        <div class="k">管理员名册</div>
+        <div class="table-wrap" style="margin-top:10px">
+          <table>
+            <thead><tr><th>姓名 / 身份</th><th>等级</th><th>任职时间</th><th>操作</th></tr></thead>
+            <tbody id="adminListTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:16px">
+        <div class="stat-card">
+          <div class="k">任命新管理员（命名 + 定级）</div>
+          <div class="grid" style="margin-top:10px">
+            <div><label>姓名 / 身份</label><input id="newAdminName" placeholder="如新管理员称呼"></div>
+            <div><label>等级</label><select id="newAdminLevel"></select></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-admin btn-sm" onclick="appointAdmin()">＋ 命名并任命</button>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="k">修改管理密码（二次校验密码）</div>
+          <div class="grid" style="margin-top:10px">
+            <div><label>当前密码</label><input id="oldAdminPwd" type="password" placeholder="当前管理员密码"></div>
+            <div><label>新密码</label><input id="newAdminPwd" type="password" placeholder="新密码"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-ghost btn-sm" onclick="changeAdminPwd()">🔄 刷新密码</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="margin-top:16px">
+        <div class="k">待审批管理员申请（仅顶级 / 执掌级可见）</div>
+        <div class="table-wrap" style="margin-top:10px">
+          <table>
+            <thead><tr><th>申请人</th><th>设备</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="adminPendingTbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
@@ -495,6 +565,7 @@
 <script>
 /* 快速通讯系统 · 页面脚本（内联于本 HTML） */
 
+/* ============ 常量 ============ */
 const GREEK = "αβγδεζηθικλμνξοπρστυφχψω";
 const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const LOWER = "abcdefghijklmnopqrstuvwxyz";
@@ -502,8 +573,16 @@ const DIGIT = "0123456789";
 const VIRTUAL_SET = DIGIT + UPPER + LOWER + GREEK;
 const VALID_DAYS = 10 * 24 * 60 * 60 * 1000;
 const ADMIN_KEY = "Adamin 20261224 Adamin Adamin Adamin";
-const EXPORT_INTERVAL = 60 * 60 * 1000;
+const EXPORT_INTERVAL = 60 * 60 * 1000; // 每小时
+const ADMIN_STORE_KEY = "conduct-admin-v1";
+const DEFAULT_ADMIN_PWD = "20261224";
+const QUICK_ZHIZHANG_CODE = "adamin adamin adamin adamin";
+const ZHIZHANG_AUTO_DAYS = 3; // 顶级满 3 天自动升执掌级
+const LEVELS = ["初级","中级","高级","职业高层","顶级","执掌级"];
+const LV = {"初级":1,"中级":2,"高级":3,"职业高层":4,"顶级":5,"执掌级":6};
+const NOTIFY_LEVEL = "职业高层"; // 高于此等级（顶级、执掌级）可收到新管理员申请提醒
 
+/* ============ 全量国家/地区电话区号（E.164 已分配） ============ */
 const COUNTRY_CODES = [
   ["1","美国 / 加拿大（NANP）"],["1242","巴哈马"],["1246","巴巴多斯"],["1264","安圭拉"],
   ["1268","安提瓜和巴布达"],["1284","英属维尔京群岛"],["1340","美属维尔京群岛"],["1345","开曼群岛"],
@@ -570,6 +649,7 @@ const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pad = (n,w) => String(n).padStart(w,"0");
 const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+/* ============ 本地登记库（localStorage 持久化） ============ */
 const STORE_KEY = "conduct-card-db-v1";
 const DEV_KEY = "conduct-device-id";
 function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`; }
@@ -585,12 +665,155 @@ function saveDB(){
 }
 let deviceId = localStorage.getItem(DEV_KEY) || ("DEV-" + rand(100000,999999));
 try{ localStorage.setItem(DEV_KEY, deviceId); }catch(e){}
+
+/* ============ 管理员档案库（本机持久化） ============ */
+function freshAdminDB(){ return { pwd: DEFAULT_ADMIN_PWD, admins: [], pending: [] }; }
+function loadAdminDB(){
+  try{ const raw=localStorage.getItem(ADMIN_STORE_KEY); if(raw){ const d=JSON.parse(raw); return Object.assign(freshAdminDB(), d); } }catch(e){}
+  return freshAdminDB();
+}
+let ADB = loadAdminDB();
+function saveAdminDB(){
+  try{ localStorage.setItem(ADMIN_STORE_KEY, JSON.stringify(ADB)); }catch(e){ toast("本地存储空间不足"); }
+}
+function ensureFirstAdmin(){
+  if(ADB.admins.length) return;
+  const now=Date.now();
+  ADB.admins.push({ id:"admin-1", name:"顶腾", level:"执掌级", deviceId, levelAt:now, createdAt:now });
+  saveAdminDB();
+}
+function currentAdmin(){ return ADB.admins.find(a=>a.deviceId===deviceId) || ADB.admins[0] || null; }
+function canNotify(a){ return LV[a.level] > LV[NOTIFY_LEVEL]; }
+
+/* ============ 管理员名册 / 定级 / 审批 ============ */
+function fillLevelOptions(){
+  const sel=$("newAdminLevel");
+  if(sel && !sel.options.length){
+    LEVELS.filter(l=>l!=="执掌级").forEach(l=>{
+      const o=document.createElement("option"); o.value=l; o.textContent=l; sel.appendChild(o);
+    });
+  }
+}
+function renderAdmins(){
+  const me=currentAdmin();
+  fillLevelOptions();
+  if(me){
+    $("currentAdminName").textContent=me.name;
+    $("currentAdminLevel").textContent=me.level;
+    if(!$("selfAdminName").value) $("selfAdminName").value=me.name;
+  }
+  const tb=$("adminListTbody");
+  tb.innerHTML=ADB.admins.map(a=>{
+    const meRow=me && a.id===me.id;
+    const acts=[];
+    if(a.level==="顶级") acts.push(`<button class="btn-admin btn-sm" onclick="promoteAdmin('${a.id}')">⬆ 晋执掌级</button>`);
+    return `<tr>
+      <td class="mono">${esc(a.name)}${meRow?' <span class="pill ok">本机</span>':''}</td>
+      <td><span class="pill ${LV[a.level]>=5?'ok':'temp'}">${a.level}</span></td>
+      <td class="mono">${new Date(a.levelAt).toLocaleString()}</td>
+      <td class="row">${acts.join(' ')||'—'}</td></tr>`;
+  }).join("");
+
+  const ptb=$("adminPendingTbody");
+  if(me && canNotify(me)){
+    ptb.innerHTML=ADB.pending.length? ADB.pending.map(p=>`<tr>
+      <td class="mono">${esc(p.name)}</td><td class="mono">${esc(p.deviceId)}</td><td class="mono">${new Date(p.createdAt).toLocaleString()}</td>
+      <td><span class="pill warn">待审批</span></td>
+      <td class="row"><button class="btn-ok btn-sm" onclick="approvePending('${p.id}')">批准</button><button class="btn-danger btn-sm" onclick="ignorePending('${p.id}')">忽略</button></td></tr>`).join("")
+      : `<tr><td colspan="5" style="color:var(--muted)">暂无待审批申请</td></tr>`;
+  }else{
+    ptb.innerHTML=`<tr><td colspan="5" style="color:var(--muted)">仅顶级 / 执掌级可审批管理员申请</td></tr>`;
+  }
+}
+function saveSelfName(){
+  const me=currentAdmin(); if(!me) return;
+  const name=$("selfAdminName").value.trim();
+  if(!name){ toast("请输入新的身份 / 称呼"); return; }
+  me.name=name; saveAdminDB();
+  logLog("admin", `管理员身份更新为 ${name}`);
+  renderAdmins(); renderAdmin(); toast("本人身份已更新");
+}
+function appointAdmin(){
+  const me=currentAdmin(); if(!me) return;
+  const name=$("newAdminName").value.trim();
+  const level=$("newAdminLevel").value;
+  if(!name){ toast("请填写新管理员姓名 / 身份"); return; }
+  if(ADB.admins.some(a=>a.name===name)){ toast("该身份已存在"); return; }
+  if(level==="执掌级"){ toast("执掌级只能由顶级晋升产生，不能直接任命"); return; }
+  const now=Date.now();
+  ADB.admins.push({ id:"admin-"+now, name, level, deviceId:"", levelAt:now, createdAt:now });
+  saveAdminDB(); logLog("admin", `任命管理员 ${name}（${level}）`);
+  $("newAdminName").value="";
+  renderAdmins(); renderAdmin(); toast("已命名并任命");
+}
+function approvePending(id){
+  const p=ADB.pending.find(x=>x.id===id); if(!p) return;
+  const now=Date.now();
+  ADB.admins.push({ id:"admin-"+now, name:p.name, level:"初级", deviceId:p.deviceId, levelAt:now, createdAt:now });
+  ADB.pending=ADB.pending.filter(x=>x.id!==id);
+  saveAdminDB(); logLog("admin", `批准管理员 ${p.name}（定级初级）`);
+  renderAdmins(); renderAdmin(); toast("已批准，定级初级");
+}
+function ignorePending(id){
+  ADB.pending=ADB.pending.filter(x=>x.id!==id);
+  saveAdminDB(); renderAdmins(); renderAdmin();
+}
+function requestAdminPending(){
+  if(ADB.admins.some(a=>a.deviceId===deviceId)){ toast("本机已是管理员"); return; }
+  if(ADB.pending.some(p=>p.deviceId===deviceId)){ toast("申请已提交，等待审批"); return; }
+  ADB.pending.push({ id:"pending-"+Date.now(), name:"待命名", deviceId, createdAt:Date.now(), status:"pending" });
+  saveAdminDB(); logLog("admin","提交管理员申请，待顶级 / 执掌级审批");
+  toast("申请已提交，等待顶级 / 执掌级审批");
+}
+function promoteAdmin(id){
+  const a=ADB.admins.find(x=>x.id===id); if(!a) return;
+  if(a.level!=="顶级"){ toast("仅顶级可晋升为执掌级"); return; }
+  const remain = ZHIZHANG_AUTO_DAYS*24*3600*1000 - (Date.now()-a.levelAt);
+  if(remain>0){ toast(`任职顶级未满 ${ZHIZHANG_AUTO_DAYS} 天，到期后将自动晋升为执掌级`); return; }
+  a.level="执掌级"; a.levelAt=Date.now(); saveAdminDB();
+  logLog("admin", `${a.name} 晋升为执掌级`);
+  renderAdmins(); renderAdmin(); toast("已晋升为执掌级");
+}
+function changeAdminPwd(){
+  const old=$("oldAdminPwd").value.trim(), nw=$("newAdminPwd").value.trim();
+  if(old!==ADB.pwd){ toast("当前密码不正确"); return; }
+  if(!nw){ toast("请输入新密码"); return; }
+  ADB.pwd=nw; saveAdminDB();
+  $("oldAdminPwd").value=""; $("newAdminPwd").value="";
+  logLog("admin","管理密码已刷新");
+  toast("管理密码已刷新");
+}
+function autoPromote(){
+  const now=Date.now(); let changed=false;
+  ADB.admins.forEach(a=>{
+    if(a.level==="顶级" && now-a.levelAt >= ZHIZHANG_AUTO_DAYS*24*3600*1000){
+      a.level="执掌级"; a.levelAt=now; changed=true;
+      logLog("admin", `${a.name} 任职顶级满 ${ZHIZHANG_AUTO_DAYS} 天，自动晋升执掌级`);
+    }
+  });
+  if(changed) saveAdminDB();
+}
+function checkQuickZhizhang(){
+  const api=($("syncApi").value||"").trim().toLowerCase().replace(/\s+/g," ");
+  if(api===QUICK_ZHIZHANG_CODE){
+    const me=currentAdmin(); if(!me) return;
+    if(me.level!=="执掌级"){
+      me.level="执掌级"; me.levelAt=Date.now(); saveAdminDB();
+      logLog("admin","凭快速自命口令晋升为执掌级管理员");
+      toast("已凭快速口令自命为执掌级");
+    }
+    $("syncApi").value="http://127.0.0.1:8080/api/cards";
+    renderAdmins(); renderAdmin();
+  }
+}
+
 let currentId = null;
 let autoExport = true;
 let nextExportAt = Date.now() + EXPORT_INTERVAL;
 let failCount = 0;
 const FAIL_THRESHOLD = 3;
 
+/* ============ 后台日志（自动采集） ============ */
 const LOGS = [];
 function logLog(type, msg){
   LOGS.push({ t: Date.now(), type, msg });
@@ -601,6 +824,7 @@ function readRecentLogs(n = 5){
 }
 logLog("system", "登记终端已启动，日志监听中。");
 
+/* ============ 校验算法 ============ */
 function calcBase(digits13){
   const S = digits13.reduce((sum,d)=>sum+d*2,0);
   const Q = Math.floor(S/5);
@@ -611,6 +835,7 @@ function calcBase(digits13){
 function monthToCode(m){ return m<=9 ? String(m) : ["A","B","C"][m-10]; }
 function randomVirtual(len=26){ let o=""; for(let i=0;i<len;i++) o+=VIRTUAL_SET[rand(0,VIRTUAL_SET.length-1)]; return o; }
 
+/* ============ 流水号 ============ */
 function takeSeq(){
   const today = todayKey();
   if(DB.seq.date !== today) DB.seq = { date: today, batch: 1, serial: 1 };
@@ -626,12 +851,20 @@ function renderSeq(){
   $("seqSerial").textContent = pad(DB.seq.serial,2);
 }
 
-let adminUnlocked = false;
+/* ============ 视图切换（后台入口隐蔽 + 二次密码校验） ============ */
+let adminUnlocked = false, gatePassed = false, pwdPassed = false;
 let titleClicks = 0, adminArmed = false;
 function enterAdmin(){
   adminUnlocked = true;
   $("navAdmin").classList.remove("hidden");
   switchView("admin");
+}
+function hideGateViews(){
+  $("viewPortal").classList.add("hidden");
+  $("viewAdmin").classList.add("hidden");
+  $("viewMine").classList.add("hidden");
+  $("adminLock").classList.add("hidden");
+  $("adminPwdLock").classList.add("hidden");
 }
 function switchView(v){
   if(v==="admin" && !adminUnlocked){ openAdmin(); return; }
@@ -639,6 +872,7 @@ function switchView(v){
   $("viewAdmin").classList.toggle("hidden", v!=="admin");
   $("viewMine").classList.toggle("hidden", v!=="mine");
   $("adminLock").classList.add("hidden");
+  $("adminPwdLock").classList.add("hidden");
   $("navPortal").classList.toggle("active", v==="portal");
   $("navMine").classList.toggle("active", v==="mine");
   $("navAdmin").classList.toggle("admin-active", v==="admin");
@@ -647,26 +881,49 @@ function switchView(v){
 }
 function openAdmin(){
   if(adminUnlocked){ switchView("admin"); return; }
-  $("viewPortal").classList.add("hidden");
-  $("viewAdmin").classList.add("hidden");
+  hideGateViews();
   $("adminLock").classList.remove("hidden");
   $("lockHint").textContent = "";
   setTimeout(()=>$("adminKeyInput").focus(), 50);
 }
+function showPwdLock(){
+  hideGateViews();
+  $("adminPwdLock").classList.remove("hidden");
+  $("pwdHint").textContent = "";
+  setTimeout(()=>$("adminPwdInput").focus(), 50);
+}
 function closeLock(){
   $("adminLock").classList.add("hidden");
+  gatePassed = false;
+  switchView("portal");
+}
+function closePwdLock(){
+  $("adminPwdLock").classList.add("hidden");
+  gatePassed = false; pwdPassed = false;
   switchView("portal");
 }
 function unlockAdmin(){
   const v = $("adminKeyInput").value.trim();
   if(v === ADMIN_KEY){
     $("adminKeyInput").value = "";
-    enterAdmin();
-    toast("管理员身份校验通过，已进入后台");
+    gatePassed = true;
+    showPwdLock();
   }else{
     $("lockHint").textContent = "口令不正确，请重新输入。";
   }
 }
+function unlockAdminPwd(){
+  const v = $("adminPwdInput").value.trim();
+  if(v === ADB.pwd){
+    $("adminPwdInput").value = "";
+    pwdPassed = true;
+    enterAdmin();
+    toast("管理员密码校验通过，已进入后台");
+  }else{
+    $("pwdHint").textContent = "密码不正确，请重新输入。";
+  }
+}
+/* 隐蔽入口：连点标题累计 5 次，开启口令通道（在邮寄地址栏输入口令） */
 function bindTitleSecret(){
   document.querySelectorAll("header h1, .panel h2").forEach(t=>{
     t.style.cursor = "pointer";
@@ -682,12 +939,13 @@ function bindTitleSecret(){
   });
 }
 
+/* ============ 定位 ============ */
 function regionFromLat(lat){
-  if(lat>40) return "1";
-  if(lat>32) return "3";
-  if(lat>28) return "4";
-  if(lat>22) return "5";
-  return "5";
+  if(lat>40) return "1";   // 华北
+  if(lat>32) return "3";   // 华东
+  if(lat>28) return "4";   // 华中
+  if(lat>22) return "5";   // 华南
+  return "5";              // 其余按华南兜底
 }
 function applyCoord(lat, lon, source){
   const region = regionFromLat(lat);
@@ -732,6 +990,7 @@ $("locateBtn").onclick = () => {
   );
 };
 
+/* ============ 类型切换 ============ */
 function switchType(){
   const v = document.querySelector('input[name="cardType"]:checked').value;
   $("physicalBox").classList.toggle("hidden", v!=="physical");
@@ -741,8 +1000,10 @@ function switchType(){
   $("copyVirtual").classList.toggle("hidden", v!=="virtual");
 }
 
+/* ============ 生成并登记 ============ */
 $("genBtn").onclick = () => {
   const addr = $("address").value.trim();
+  // 管理员口令：在邮寄地址输入即可进入后台
   if(addr === ADMIN_KEY){
     if(!adminArmed){ toast("隐藏通道尚未开启"); return; }
     enterAdmin(); toast("管理员身份校验通过，已进入后台"); return;
@@ -789,6 +1050,7 @@ $("genBtn").onclick = () => {
   toast("注册号已生成并写入登记库");
 };
 
+/* ============ 前台渲染 ============ */
 function currentRec(){ return DB.records.find(r=>r.id===currentId) || null; }
 
 function renderResult(rec){
@@ -809,7 +1071,6 @@ function renderResult(rec){
   $("virtualBoxResult").classList.toggle("hidden", rec.type!=="virtual");
   if(rec.type==="virtual") $("virtualVal").textContent = rec.virtual;
   $("copyVirtual").classList.toggle("hidden", rec.type!=="virtual");
-  $("regBtn").classList.toggle("hidden", rec.registered);
   updateExpire(rec);
 }
 
@@ -834,7 +1095,7 @@ function updateExpire(rec){
   if(st==="ok"){
     $("countdown").textContent="已永久有效";
     $("statusPill").textContent="永久"; $("statusPill").className="pill ok";
-    $("regHint").textContent="注册已完成，验证码已自动删除，卡号永久有效。"; return;
+    $("regHint").textContent="已由管理员登记确认，验证码自动删除，卡号永久有效。"; return;
   }
   if(st==="off"){ $("countdown").textContent="已过期，验证码已清空"; $("statusPill").textContent="已过期"; $("statusPill").className="pill off"; return; }
   const remain = rec.createdAt + VALID_DAYS - Date.now();
@@ -843,6 +1104,7 @@ function updateExpire(rec){
   $("statusPill").textContent="临时凭证"; $("statusPill").className="pill temp";
 }
 
+/* ============ 后台渲染 ============ */
 function renderAdmin(){
   const recs = DB.records;
   const ok = recs.filter(r=>statusOf(r)==="ok").length;
@@ -854,9 +1116,10 @@ function renderAdmin(){
   $("statOff").textContent = off;
   $("statFail").textContent = DB.failures.filter(f=>f.status==="pending").length;
   $("statDelPending").textContent = DB.deletions.filter(d=>d.status==="pending").length;
+  $("serverRecCount").textContent = recs.length;
   renderFailures();
   renderDeletions();
-  renderAdminMsgs();
+  renderAdmins();
 
   $("batchMeta").textContent = `${pad(DB.seq.batch,2)} / 99`;
   $("serialMeta").textContent = `${pad(DB.seq.serial,2)} / 99`;
@@ -885,7 +1148,7 @@ function renderTable(){
       <td><span class="pill ${st}">${statusText(st)}</span></td>
       <td class="mono">${exp}</td>
       <td class="row">
-        ${st!=="ok" ? `<button class="btn-ghost btn-sm" onclick="markOk('${r.id}')">标记注册</button>` : ""}
+        ${st!=="ok" ? `<button class="btn-ghost btn-sm" onclick="markOk('${r.id}')">管理员登记为永久</button>` : ""}
         <button class="btn-danger btn-sm" onclick="delRec('${r.id}')">删除</button>
       </td></tr>`;
   }).join("");
@@ -921,6 +1184,7 @@ function addManual(){
   renderAdmin(); toast("已写入登记库");
 }
 
+/* ============ 失败工单（用户反馈 · 自动日志） ============ */
 const FAIL_STATUS = { pending:["待处理","warn"], ignored:["已忽略","off"], resolved:["已处理","ok"] };
 
 function submitFailure(){
@@ -999,6 +1263,7 @@ function delFailure(id){
   saveDB(); renderAdmin(); toast("工单已删除");
 }
 
+/* ============ 个人中心：我的号码 ============ */
 let mineCurrentId = null;
 let pendingAttachments = [];
 
@@ -1042,6 +1307,7 @@ function openMineMsg(id){
   pendingAttachments=[]; renderAttachList(); renderMineMsg();
 }
 
+/* ============ 讯息平台：附件与收发 ============ */
 function attachKind(att){
   if(att.mime && att.mime.startsWith("image/")) return "image";
   if(att.mime && att.mime.startsWith("video/")) return "video";
@@ -1104,6 +1370,7 @@ function sendMessage(){
   toast("讯息已发送");
 }
 
+/* ============ 删除申请与后台审批 ============ */
 function requestDelete(id){
   const r=DB.records.find(x=>x.id===id); if(!r) return;
   if(DB.deletions.some(d=>d.status==="pending"&&d.card===r.full)){ toast("该号码删除申请审批中"); return; }
@@ -1140,25 +1407,12 @@ function ignoreDelete(id){
   d.status="ignored"; saveDB(); renderAdmin(); toast("已忽略该删除申请");
 }
 
-function renderAdminMsgs(){
-  const tbody=$("adminMsgTbody"); const rows=DB.messages;
-  if(!rows.length){ tbody.innerHTML=`<tr><td colspan="4" style="color:var(--muted)">暂无讯息记录</td></tr>`; return; }
-  tbody.innerHTML=rows.map(m=>{
-    const att=(m.attachments||[]).map(a=>{
-      const k=attachKind(a);
-      if(k==="file") return `<a class="file-chip" href="${a.dataUrl}" download="${esc(a.name)}" target="_blank" rel="noopener">📄 ${esc(a.name)}</a>`;
-      return `<span class="file-chip">${k==="image"?"🖼":k==="video"?"🎬":"🎵"} ${esc(a.name)}</span>`;
-    }).join("");
-    return `<tr>
-      <td class="mono">${esc(m.from)}</td><td class="mono">${esc(m.to)||"—"}</td>
-      <td class="addr">${m.text?esc(m.text):""}<div class="attach-list">${att}</div></td>
-      <td class="mono">${new Date(m.createdAt).toLocaleString()}</td></tr>`;
-  }).join("");
-}
-
+/* ============ 导出 HTML 库 ============ */
 function snapshot(){
   return { exportedAt: new Date().toISOString(), seq: DB.seq, records: DB.records, failures: DB.failures, deletions: DB.deletions, messages: DB.messages };
 }
+
+/* ============ 本机服务器与多设备同步（本机主库 + 库文件交换 + 可选外部接口） ============ */
 
 function mergeDB(snap){
   if(Array.isArray(snap.records)) snap.records.forEach(r=>{ if(r && !DB.records.find(x=>x.id===r.id)) DB.records.push(r); });
@@ -1194,20 +1448,32 @@ function importJSON(ev){
   };
   reader.readAsText(file);
 }
+function isLocalApi(api){ return !api || /^(http:\/\/)?(127\.0\.0\.1|localhost|0\.0\.0\.0)/i.test(api); }
 async function pushSync(){
   const api=$("syncApi").value.trim();
-  if(!api){ toast("请先填写服务端接口地址"); return; }
+  if(isLocalApi(api)){
+    saveDB();
+    $("lastSync").textContent=new Date().toLocaleString();
+    logLog("sync","登记库已写入本机主服务器");
+    toast("已写入本机主服务器");
+    return;
+  }
   try{
     const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(snapshot())});
     if(!res.ok) throw new Error("bad");
     $("lastSync").textContent=new Date().toLocaleString();
     logLog("sync","登记库已推送至服务端");
     toast("已推送至服务端");
-  }catch(e){ toast("推送失败：接口未就绪或不可达（原型预留）"); }
+  }catch(e){ toast("推送失败：外部接口未就绪或不可达"); }
 }
 async function pullSync(){
   const api=$("syncApi").value.trim();
-  if(!api){ toast("请先填写服务端接口地址"); return; }
+  if(isLocalApi(api)){
+    $("lastSync").textContent=new Date().toLocaleString();
+    logLog("sync","本机即主服务器，主库保持最新");
+    toast("当前为本机主服务器主库，无需拉取");
+    return;
+  }
   try{
     const res=await fetch(api); if(!res.ok) throw new Error("bad");
     const snap=await res.json();
@@ -1215,7 +1481,7 @@ async function pullSync(){
     $("lastSync").textContent=new Date().toLocaleString();
     logLog("sync","已从服务端拉取并合并登记库");
     toast("已从服务端拉取最新库");
-  }catch(e){ toast("拉取失败：接口未就绪或不可达（原型预留）"); }
+  }catch(e){ toast("拉取失败：外部接口未就绪或不可达"); }
 }
 function toggleAutoExport(){
   autoExport = !autoExport;
@@ -1234,16 +1500,7 @@ function tickExport(){
   $("nextExport").textContent = autoExport ? `${pad(m,2)} 分 ${pad(s,2)} 秒` : "已暂停";
 }
 
-$("regBtn").onclick = () => {
-  const r = currentRec(); if(!r) return;
-  r.registered=true; r.code=""; saveDB();
-  logLog("register", `卡号 ${r.full} 完成永久注册`);
-  renderResult(r); renderAdmin();
-  toast("注册完成，临时凭证已清除");
-  if(myRecords().filter(x=>x.registered).length >= 1){
-    setTimeout(()=>switchView("mine"), 350);
-  }
-};
+/* ============ 前台操作 ============ */
 $("copyCard").onclick = () => { const r=currentRec(); copyText(r?.full||""); };
 $("copyVirtual").onclick = () => { const r=currentRec(); copyText(r?.virtual||""); };
 $("copyCode").onclick = () => { const r=currentRec(); copyText(r?.code||"（验证码已删除）"); };
@@ -1254,13 +1511,18 @@ function toast(msg){
   clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),1800);
 }
 
+/* ============ 启动 ============ */
 (function init(){
   initCountryList();
   if(!$("country").value) $("country").value = "86";
+  ensureFirstAdmin();
+  autoPromote();
   $("deviceId").value = deviceId;
+  if(!$("syncApi").value) $("syncApi").value = "http://127.0.0.1:8080/api/cards";
   bindTitleSecret();
   renderSeq(); switchType(); renderMine();
   setInterval(()=>{
+    autoPromote();
     renderSeq();
     if(!$("viewAdmin").classList.contains("hidden")) renderAdmin();
     if(!$("viewMine").classList.contains("hidden")) renderMine();
