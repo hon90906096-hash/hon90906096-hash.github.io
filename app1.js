@@ -8,14 +8,14 @@ const DIGIT = "0123456789";
 const VIRTUAL_SET = DIGIT + UPPER + LOWER + GREEK;
 const VALID_DAYS = 10 * 24 * 60 * 60 * 1000;
 const ADMIN_KEY = "Adamin 20261224 Adamin Adamin Adamin";
-const EXPORT_INTERVAL = 60 * 60 * 1000; // 每小时
+const EXPORT_INTERVAL = 60 * 60 * 1000;
 const ADMIN_STORE_KEY = "conduct-admin-v1";
 const DEFAULT_ADMIN_PWD = "20261224";
 const QUICK_ZHIZHANG_CODE = "adamin adamin adamin adamin";
-const ZHIZHANG_AUTO_DAYS = 3; // 顶级满 3 天自动升执掌级
+const ZHIZHANG_AUTO_DAYS = 3;
 const LEVELS = ["初级","中级","高级","职业高层","顶级","执掌级"];
 const LV = {"初级":1,"中级":2,"高级":3,"职业高层":4,"顶级":5,"执掌级":6};
-const NOTIFY_LEVEL = "职业高层"; // 高于此等级（顶级、执掌级）可收到新管理员申请提醒
+const NOTIFY_LEVEL = "职业高层";
 
 /* ============ 全量国家/地区电话区号（E.164 已分配） ============ */
 const COUNTRY_CODES = [
@@ -86,7 +86,7 @@ function getCountryCode(){ return countryCode||"86"; }
 const $ = id => document.getElementById(id);
 const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pad = (n,w) => String(n).padStart(w,"0");
-const esc = s => String(s??"").replace(/[&<>"']/g, c => ({":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ("&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ============ 本地登记库（localStorage 持久化） ============ */
 const STORE_KEY = "conduct-card-db-v1";
