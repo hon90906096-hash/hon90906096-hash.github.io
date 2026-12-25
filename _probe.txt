@@ -1,2 +1,0 @@
-probe & "quote" backslash\path newline
-second line 中文校验
